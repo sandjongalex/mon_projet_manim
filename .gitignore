@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+media/
+node_modules/
+.env
+.env.*
+*.pem
+*.key
