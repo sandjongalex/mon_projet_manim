@@ -1,12 +1,11 @@
-# P01.03 — Configuration Python (candidat, non publie)
+# P01.03 — Configuration Python (publiée)
 
-Date : 2026-12-07. Python 3.12.x (3.12.6 detecte sous Windows), uv, environnement .venv existant. Le terminal Linux dispose de Python 3.13.5 et uv 0.10.0; la tentative uv lock avec Python 3.12 echoue faute d'interpreteur, puis le telechargement echoue sur DNS. Aucun uv.lock fictif. Les plages de dependances sont des candidats, pas des versions resolues.
+Date : 2026-12-07. Python 3.12.x (3.12.6 detecte sous Windows), uv, environnement .venv existant. Le terminal Linux dispose de Python 3.13.5 et uv 0.10.0; la tentative uv lock avec Python 3.12 echoue faute d'interpreteur, puis le telechargement echoue sur DNS. Aucun uv.lock fictif. Cette limitation initiale a été résolue sur Windows; uv.lock réel est désormais versionné.
 
 ## Windows
-Liberer de l'espace (30 Gio libres conseilles; 8,13 Gio lors de l'audit). Verifier git status, recuperer main sans divergence. Extraire uniquement les nouveaux fichiers de ce lot dans la racine; ne pas ecraser de fichier existant. Installer uv ou FFmpeg seulement si absents, via https://docs.astral.sh/uv/getting-started/installation/ et https://ffmpeg.org/download.html. Ne pas modifier le PATH automatiquement.
+Liberer de l'espace (30 Gio libres conseilles; 8,13 Gio lors de l'audit). Verifier git status, recuperer main sans divergence. Les fichiers sont désormais présents dans main; aucune extraction d'archive nécessaire. Installer uv ou FFmpeg seulement si absents, via https://docs.astral.sh/uv/getting-started/installation/ et https://ffmpeg.org/download.html. Ne pas modifier le PATH automatiquement.
 
 ```powershell
-uv lock --python 3.12 --no-python-downloads
 uv lock --check
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
 uv run --no-sync python --version
@@ -37,4 +36,8 @@ uv lock --upgrade-package NOM puis uv sync --locked, tests et examen du diff ava
 - https://docs.pytest.org/en/stable/
 - https://docs.astral.sh/ruff/
 
-Versions exactes, licences transitives, deprecations et compatibilite globale a verifier sur le lock reel. Manim 0.22.1 est publie; les autres bornes ne constituent pas une resolution verifiee.
+Les versions exactes sont lues dans uv.lock; les licences transitives restent à contrôler.
+
+## Validation Windows — 7 décembre 2026
+Python 3.12.6, uv : résolution de 78 paquets; synchronisation verrouillée confirmée par bootstrap corrigé. Tests rapides : 5 réussis; intégration : 10 réussis; rendu Manim Cairo : 6 réussis (dont les 5 tests unitaires). Ruff lint et formatage : réussis (28 fichiers); mypy : aucun problème dans 9 fichiers. Correction du formatage et du scope pytest-asyncio appliquée. Avertissement audioop de Pydub non bloquant sous Python 3.12. Verrou réel publié : commit 4caac649dd63cacb0ca1b00a6f516985ab36c153. Manim 0.22.1, Edge-TTS 7.4.2, Pydantic 2.14.4, jsonschema 4.26.0, HTTPX 0.29.0, Pillow 13.0.0, python-dotenv 1.2.4, Typer 0.29.3, Rich 15.0.0, pytest 9.2.0, pytest-cov 7.1.0, pytest-asyncio 1.5.0, Ruff 0.17.6, mypy 2.4.1, Packaging 26.4 (versions lues dans uv.lock).
+Réserves : voix et WordBoundary réseau non testés; idempotence de bootstrap sur deux exécutions réussies, contrôle exhaustif des exclusions et reproduction sur clone neuf non démontrés. Rendu 1080x1920 et alpha non validés. Ressources disque/RAM à surveiller. Aucun moteur métier développé.

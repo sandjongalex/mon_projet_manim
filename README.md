@@ -22,8 +22,8 @@ Python orchestre les huit moteurs; Manim Community réalise les animations, Edge
 - tests/, scripts/, docs/, .github/workflows/ : tests, outils, documentation, futures automatisations.
 
 ## Développement
-Windows x64, Git, PowerShell, Python 3.12, uv, Node.js/npm, FFmpeg/FFprobe. Audit local transmis : Python 3.12.6 et FFmpeg 9.1 fonctionnels; Node 26.14.0 à valider; Manim, Edge-TTS et Remotion absents. RAM et disque limités. Voir docs/PROGRESS.md.
-Aucun moteur ni CLI métier opérationnel. Ne pas installer de dépendances avant les phases dédiées. Synchroniser selon [DEVELOPMENT](docs/DEVELOPMENT.md).
+Windows x64, Git, PowerShell, Python 3.12, uv, Node.js/npm, FFmpeg/FFprobe. Validation locale : Python 3.12.6, FFmpeg/FFprobe 9.1, Manim 0.22.1 et Edge-TTS 7.4.2 (import seulement). Node 26.14.0 à valider; Remotion non initialisé. RAM et disque limités. Voir docs/PROGRESS.md.
+Aucun moteur ni CLI métier opérationnel. Les dépendances Python sont verrouillées dans uv.lock. Suivre [PYTHON_SETUP](docs/PYTHON_SETUP.md) pour préparer .venv et lancer les tests. Les dépendances JavaScript restent réservées à P01.04. Synchroniser selon [DEVELOPMENT](docs/DEVELOPMENT.md).
 
 ## Documentation
 [Architecture](docs/ARCHITECTURE.md) · [Contrats](docs/CONTRACTS.md) · [Roadmap](docs/ROADMAP.md) · [Progression](docs/PROGRESS.md) · [Règles agents](AGENTS.md) · [ADR](docs/adr/0001-modular-architecture.md)

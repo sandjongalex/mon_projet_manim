@@ -4,8 +4,9 @@ Statuts : PENDING, IN_PROGRESS, WAITING_LOCAL_VALIDATION, VALIDATED, BLOCKED.
 | Prompt | Nom | Prérequis | Statut |
 |---|---|---|---|
 | P01.01 | Audit environnement | Aucun | VALIDATED |
-| P01.02 | Initialisation du dépôt, architecture et AGENTS.md | P01.01 | WAITING_LOCAL_VALIDATION |
-| P01.03 | Configuration Python et verrouillage | P01.02 | PENDING |
+| P01.02 | Initialisation du dépôt, architecture et AGENTS.md | P01.01 | VALIDATED |
+| P01.03 | Configuration Python et verrouillage | P01.02 | VALIDATED |
+| P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | PENDING |
 
 ## P01.01 — preuve locale transmise le 7 décembre 2026
 Deux exécutions doctor.ps1 sur Windows 11 Pro x64, PowerShell 5.1 : syntaxe, Python 3.12.6 (.venv), pip 24.2, uv 0.11.21, Git 2.50.1, Node 26.14.0/npm 11.2.0, FFmpeg/FFprobe 9.1, Chrome et MiKTeX détectés. FFmpeg a généré H.264/AAC 160×240 et FFprobe les a confirmés. Test commande absente et chemin avec espaces réussis.
@@ -17,3 +18,14 @@ Réserves : licences voix/Remotion à confirmer, alpha non testé, détection te
 Base distante : 1f865ce645e62416fe3330f4359d308d61cc5abd; seul .gitignore suivi. Créations : AGENTS.md, README.md, .gitattributes, .env.example, six documents d'architecture (dont ADR), packages initiaux et marqueurs des dossiers réservés. Modification : .gitignore, règles historiques conservées. Aucun moteur métier.
 Tests réalisés avant publication : règles Git ignore sur dépôt de test isolé (secrets, build/output, téléchargements exclus; .env.example, JSON, lockfiles, ressources de test autorisés), contrôle structurel du lot et contenu des packages sans logique métier. Tests Windows et état de travail local actuel non exécutés; code Python à vérifier par compilation locale et git diff --check à confirmer sur clone. Aucun secret réel ajouté.
 Référence commit : voir le commit introduisant ce fichier (SHA non connu avant création). Prochaine étape P01.03 après validation locale de l'architecture.
+
+Complément P01.02 : architecture publiée (f4f130ad3deefa6ec4b4474995b8d661a2513c92), divergence résolue par fusion locale, fichiers d'audit intégrés et synchronisation confirmée. Imports et contrôles Python confirmés en P01.03. La compilation isolée P01.02 et son git diff --check n'ont pas de sortie transmise séparément.
+
+## P01.03 — VALIDATED (réserves documentées)
+Fichiers créés : pyproject.toml, uv.lock, .python-version, manim.cfg, scripts/bootstrap.ps1, scripts/test.ps1, tests/unit/test_environment.py, tests/integration/test_python_smoke.py, docs/PYTHON_SETUP.md et ADR 0002. .gitignore complété. Les tests de qualité et le rendu minimal ont réussi sur Windows selon les journaux transmis.
+
+## Validation Windows — 7 décembre 2026
+Python 3.12.6, uv : résolution de 78 paquets; synchronisation verrouillée confirmée par bootstrap corrigé. Tests rapides : 5 réussis; intégration : 10 réussis; rendu Manim Cairo : 6 réussis (dont les 5 tests unitaires). Ruff lint et formatage : réussis (28 fichiers); mypy : aucun problème dans 9 fichiers. Correction du formatage et du scope pytest-asyncio appliquée. Avertissement audioop de Pydub non bloquant sous Python 3.12. Verrou réel publié : commit 4caac649dd63cacb0ca1b00a6f516985ab36c153. Manim 0.22.1, Edge-TTS 7.4.2, Pydantic 2.14.4, jsonschema 4.26.0, HTTPX 0.29.0, Pillow 13.0.0, python-dotenv 1.2.4, Typer 0.29.3, Rich 15.0.0, pytest 9.2.0, pytest-cov 7.1.0, pytest-asyncio 1.5.0, Ruff 0.17.6, mypy 2.4.1, Packaging 26.4 (versions lues dans uv.lock).
+Réserves : voix et WordBoundary réseau non testés; idempotence de bootstrap sur deux exécutions réussies, contrôle exhaustif des exclusions et reproduction sur clone neuf non démontrés. Rendu 1080x1920 et alpha non validés. Ressources disque/RAM à surveiller. Aucun moteur métier développé.
+
+Prochain prompt : P01.04, non démarré.
