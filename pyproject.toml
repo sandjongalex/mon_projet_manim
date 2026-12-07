@@ -1,0 +1,34 @@
+[project]
+name = "alextech-video-engine"
+version = "0.1.0"
+description = "Moteur de production video pedagogique"
+requires-python = ">=3.12,<3.13"
+dependencies = ["manim>=0.22.1,<0.23", "edge-tts>=7,<8", "pydantic>=2,<3", "jsonschema>=4,<5", "httpx>=0.28,<1", "python-dotenv>=1,<2", "Pillow>=11,<14", "typer>=0.15,<1", "rich>=13,<16"]
+
+[dependency-groups]
+dev = ["packaging>=24,<27", "pytest>=8,<10", "pytest-cov>=6,<8", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+markers = ["unit: unit tests", "integration: integration tests", "e2e: end to end", "network: external service", "render: rendering tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["media", "build", "output", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["(^|/)(build|output|media|node_modules)/"]

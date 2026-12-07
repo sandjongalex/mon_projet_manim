@@ -23,3 +23,6 @@ projects/*/output/
 projects/*/assets/downloaded/
 Thumbs.db
 Desktop.ini
+
+.ruff_cache/
+.mypy_cache/
