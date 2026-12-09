@@ -8,8 +8,8 @@ Statuts : PENDING, IN_PROGRESS, WAITING_LOCAL_VALIDATION, VALIDATED, BLOCKED.
 | P01.03 | Configuration Python et verrouillage | P01.02 | VALIDATED |
 | P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | VALIDATED |
 | P01.05 | Intégration continue et validation phase 1 | P01.04 | VALIDATED |
-| P02.01-R1 | Contrats JSON 1.0.0, timeline indépendante de l'audio | P01.05 | WAITING_LOCAL_VALIDATION |
-| P02.02 | Validation Python et génération TypeScript | P02.01-R1 | BLOCKED |
+| P02.01-R1 | Contrats JSON 1.0.0, timeline indépendante de l'audio | P01.05 | VALIDATED |
+| P02.02 | Validation Python et génération TypeScript | P02.01-R1 | IN_PROGRESS |
 
 ## P01.01 — preuve locale transmise le 7 décembre 2026
 Deux exécutions doctor.ps1 sur Windows 11 Pro x64, PowerShell 5.1 : syntaxe, Python 3.12.6 (.venv), pip 24.2, uv 0.11.21, Git 2.50.1, Node 26.14.0/npm 11.2.0, FFmpeg/FFprobe 9.1, Chrome et MiKTeX détectés. FFmpeg a généré H.264/AAC 160×240 et FFprobe les a confirmés. Test commande absente et chemin avec espaces réussis.
@@ -60,3 +60,6 @@ CI Windows et Ubuntu réussies sur 0124929 : https://github.com/sandjongalex/mon
 
 ## P02.01-R1 — intégration du 9 décembre 2026
 Base 41cbe7728144cb4aacc1d7e9ccdf7068a7a9d602. Aucun schéma antérieur publié; première version 1.0.0. Neuf schémas, vingt-quatre exemples, registre, tests, ADR 0005/0006, documentation de versionnement; architecture et roadmap adaptées. Les 34 JSON transférés par connecteur ont exactement les empreintes Git des fichiers candidats testés. Suite reformattée pour lisibilité, lecture UTF-8 explicite et mêmes 39 cas : 39 passed en 1,06 s, Python 3.13.5/jsonschema 4.26.0/pytest 9.0.2, sans réseau ni rendu; empreinte du test vérifiée. Ruff, mypy, tests complets et recette CI sous Python 3.12.6 restent à confirmer. Les cas 1–12 et 14 de R1 sont couverts par les exemples et tests candidats; régression complète (13) et CI (15) non exécutées sur la nouvelle révision à la publication. Les tests sémantiques sont des assertions sur fixtures, pas un validateur réutilisable. Les médias et licences de fixtures sont synthétiques. Aucun moteur métier développé, aucune dépendance modifiée, aucun service vocal. P02.02 après recette R1; priorité vidéo silencieuse, développement audio reporté.
+
+## Clôture P02.01-R1
+CI Windows/Linux réussie sur 8d0bad15833af3c5f5cf78025d4f3e674cf0890c : https://github.com/sandjongalex/mon_projet_manim/actions/runs/48394859717. P02.02 autorisé. Aucun développement audio nécessaire.
