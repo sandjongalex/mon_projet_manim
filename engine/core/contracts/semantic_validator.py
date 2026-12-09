@@ -142,7 +142,10 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
             }
             if resolved != expected_event:
                 fail("script", f"/scenes/{i}/events/{j}", "INVALID_REFERENCE")
-    if set(events) != declared_events:
+    # Audio and speech-caption events may be generated from their own tracks.
+    generated_kinds = {"music", "sound_effect", "narration", "speech_caption"}
+    extra_events = set(events) - declared_events
+    if any(events[eid]["event_type"] not in generated_kinds for eid in extra_events):
         fail("timeline", "/events", "INVALID_REFERENCE")
     if set(texts) != declared_texts:
         fail("captions", "/educational_texts", "INVALID_REFERENCE")
@@ -213,9 +216,8 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
         if check is None:
             fail("qc_report", "/checks", "MISSING_REQUIRED_FIELD")
             continue
-        not_applicable = (
-            (check_id in ("audio", "audio_license") and mode == "silent")
-            or (check_id in ("narration", "speech_sync") and mode != "narrated")
+        not_applicable = (check_id in ("audio", "audio_license") and mode == "silent") or (
+            check_id in ("narration", "speech_sync") and mode != "narrated"
         )
         if (check["status"] == "not_applicable") != not_applicable:
             fail("qc_report", "/checks", "INVALID_PRODUCTION_MODE")

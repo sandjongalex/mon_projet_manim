@@ -81,3 +81,6 @@ Sur 6430371 : 25/25 tests Vitest, tsc et ESLint OK. Sur 2e5a18a : Prettier et ch
 
 ### P02.02 — recette parité et modèles imbriqués
 ad4d69c : scripts centraux OK, 24 tests parité Python, 49 tests Vitest, Ruff et mypy OK, tsc et ESLint OK. faa099a : formatage du test TypeScript publié par utilisateur. Nouveau lot : modèles imbriqués dérivés des schémas et contrôles sémantiques complémentaires, tests de régression du validateur de production. Nouvelle recette requise; validation physique et juridique hors périmètre. P02.02 IN_PROGRESS.
+
+### P02.02 — correction des événements générés
+Recette dc12783 : 10/10 tests imbriqués, 11/13 API, silent OK, mypy et lint OK; format d'un fichier et deux régressions audio. Les événements music/narration/speech_caption créés par la timeline ne sont pas nécessairement présents dans le script. Correction : autoriser les événements générés audio et sous-titres tout en conservant les contrôles de référence, durée et mode. Nouvelle recette requise. P02.02 IN_PROGRESS. Priorité utilisateur : produire rapidement une première vidéo après vérification, sans reprendre les 58 sous-phases systématiquement.
