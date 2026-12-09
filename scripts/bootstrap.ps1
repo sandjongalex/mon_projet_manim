@@ -1,6 +1,8 @@
+param([ValidateSet('Python','JavaScript','Full')][string]$Mode = 'Python')
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if ($Mode -ne 'JavaScript') {
     foreach ($file in @('pyproject.toml', '.python-version', 'uv.lock')) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file. Generate uv.lock with uv lock before bootstrap." }
     }
@@ -23,5 +25,12 @@ try {
     & uv run --no-sync manim --version
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host 'PASS: locked Python environment synchronized.'
+    }
+    if ($Mode -ne 'Python') {
+        $hostExe = (Get-Process -Id $PID).Path
+        & $hostExe -NoProfile -File (Join-Path $PSScriptRoot 'bootstrap-node.ps1')
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    Write-Host "PASS: bootstrap $Mode"
     exit 0
 } catch { Write-Host "FAIL: $_"; exit 1 } finally { Pop-Location }

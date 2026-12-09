@@ -48,13 +48,19 @@ try {
     $py=Probe python @('--version'); $null=Probe py @('--list'); $null=Probe uv @('--version')
     if($py){$null=Probe python @('-m','pip','--version'); $null=Probe python @('-m','pip','list'); $null=Probe python @('-m','pip','check'); $null=Probe python @('-c','import sys; print(sys.executable); print(sys.prefix != sys.base_prefix)'); if($py -match 'Python (\d+)\.(\d+)' -and ([int]$Matches[1] -eq 3 -and [int]$Matches[2] -lt 11)){Report WARNING Python 'Below Manim 0.22.1 requirement'}}
     Report PASS 'Local .venv exists' (Test-Path (Join-Path $root '.venv'))
-    $node=Probe node @('--version'); $null=Probe npm @('--version')
+    $node=Probe node @('--version') -Required; $null=Probe npm.cmd @('--version') -Required
+    $jsRoot=Join-Path $root 'remotion_engine'
+    if($node -and $node -notmatch '^v(24|26)\.'){Report FAIL Node 'Unsupported major';$script:failed=$true}
     foreach($f in @('package.json','package-lock.json','node_modules/react/package.json','node_modules/typescript/package.json','node_modules/remotion/package.json','node_modules/@remotion/renderer/package.json')){
-        $p=Join-Path $root $f; if(Test-Path -LiteralPath $p){$j=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; Report PASS $f $j.version}else{Report MISSING $f}}
-    if($node -and (Test-Path (Join-Path $root 'node_modules'))){$null=Probe node @('-e','for(const p of ["react","typescript","remotion","@remotion/renderer"]){try{console.log(p,require.resolve(p,{paths:[process.argv[1]]}))}catch{console.log(p,"MISSING")}}',$root)}
+        $p=Join-Path $jsRoot $f; if(Test-Path -LiteralPath $p){$j=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; Report PASS $f $j.version}else{Report MISSING $f;$script:failed=$true}}
+    if($node -and (Test-Path (Join-Path $jsRoot 'node_modules'))){
+        Push-Location $jsRoot
+        try { $null=Probe npm.cmd @('ls','remotion','@remotion/cli','@remotion/renderer','@remotion/bundler','@remotion/media') -Required }
+        finally { Pop-Location }
+    }
     foreach($base in @($env:ProgramFiles,${env:ProgramFiles(x86)},$env:LOCALAPPDATA)){if($base){foreach($rel in @('Google/Chrome/Application/chrome.exe','Microsoft/Edge/Application/msedge.exe')){if(Test-Path (Join-Path $base $rel)){Report PASS Browser $rel}}}}
-    $shell=Join-Path $root 'node_modules/.remotion'; if(Test-Path $shell){Report WARNING 'Remotion browser cache' 'Present; executable compatibility not tested'}
-    Report NOT_RUN 'Remotion render' 'No project fixture; no browser download'
+    $shell=Join-Path $jsRoot 'node_modules/.remotion'; if(Test-Path $shell){Report WARNING 'Remotion browser cache' 'Present; executable compatibility not tested'}
+    Report NOT_RUN 'Remotion render' 'Run test.ps1 -JavaScript -Render explicitly; no browser download in doctor'
     $null=Probe latex @('--version')
     try {Add-Type -AssemblyName System.Drawing; $fonts=New-Object System.Drawing.Text.InstalledFontCollection; Report PASS Fonts (($fonts.Families | Select-Object -ExpandProperty Name) -join ', '); $fonts.Dispose()} catch {Report WARNING Fonts 'Enumeration unavailable'}
     $tmp=Join-Path ([IO.Path]::GetTempPath()) ('Alex Tech Doctor '+[guid]::NewGuid()); [void](New-Item -ItemType Directory -Path $tmp)

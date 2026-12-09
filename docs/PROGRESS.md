@@ -35,3 +35,6 @@ Rendus Windows réels à 360x640 et 1080x1920, 30 FPS, 150 images, 5 s, H.264 et
 Restent à attester : npm ci sur verrou final, contrôles qualité après correctif, Studio interactif, bootstrap idempotent, intégration des scripts PowerShell communs, chemins avec espaces, régression Python. Alpha vidéo exploratoire reporté à P05.06/P07.04. Licence à confirmer avant exploitation commerciale. Statut WAITING_LOCAL_VALIDATION; P01.05 non validée.
 
 Prochain prompt : P01.05 après clôture des vérifications obligatoires P01.04.
+
+### Complément recette Windows P01.04
+Bootstrap Node exécuté deux fois avec succès sur 4.0.549, hash du package-lock inchangé. npm ci, TypeScript, ESLint, Prettier (après correction locale), Vitest 2/2 et npm audit 0 validés. Régression Python : 10 tests réussis, 2 désélectionnés, Ruff lint/format (30 fichiers), mypy (9 fichiers), avertissement audioop non bloquant. Scripts communs adaptés : bootstrap modes Python (défaut), JavaScript et Full; test option JavaScript/FullRender; doctor chemins remotion_engine. Leur syntaxe et leur exécution Windows restent à confirmer; Studio interactif et chemins avec espaces non attestés. Statut inchangé WAITING_LOCAL_VALIDATION.
