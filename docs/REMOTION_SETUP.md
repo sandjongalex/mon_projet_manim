@@ -1,16 +1,15 @@
-# P01.04 — Remotion (candidat, non validé)
+# P01.04 — Remotion (rendus validés, recette finale en attente)
 
-Node 26 LTS (26.14.0 observé sur Windows), Node 24 LTS également autorisé. Remotion 4.0.548, tous les paquets officiels alignés, React 19, TypeScript 5.9, ESLint 9, Vitest 4, Prettier 3. Les plages sont candidates; npm doit résoudre et verrouiller réellement. Le registre npm est inaccessible depuis le terminal de livraison (EAI_AGAIN). Aucun verrou fictif.
+Node 26.14.0 et npm 12.2.3 observés sur Windows. Node 24 également autorisé par package.json, mais non testé. Remotion 4.0.549, paquets officiels alignés, React 19, TypeScript 5.9, ESLint 9, Vitest 4, Prettier 3. package-lock.json réel publié. esbuild 0.28.1 explicitement autorisé.
 
 ## Windows
-Synchroniser main avant extraction. Vérifier l'espace disque. Dans remotion_engine :
+Synchroniser main avant installation. Vérifier l'espace disque. Dans remotion_engine :
 ```powershell
 node --version
 npm --version
-npm install
+npm ci
 npm run typecheck
 npm run lint
-npm run format
 npm run format:check
 npm run test
 npm run render:smoke
@@ -26,4 +25,8 @@ Python transmettra les propriétés validées issues de render_manifest.json via
 
 Licence : vérifier https://www.remotion.dev/docs/license/pricing et https://www.remotion.dev/docs/license/faq ; gratuit pour individus et équipes admissibles jusqu'à trois personnes, au-delà licence appropriée. Effectif ALEXTECH et type d'exploitation à confirmer avant usage commercial. Sources consultées 2026-12-07 : https://nodejs.org/en/about/previous-releases ; https://www.remotion.dev/docs/ ; https://www.remotion.dev/docs/media/audio ; https://www.remotion.dev/docs/renderer/select-composition ; https://www.npmjs.com/package/@remotion/bundler ; https://eslint.org/docs/latest/use/getting-started/ .
 
-Statut WAITING_LOCAL_VALIDATION. Aucun MP4 Remotion encore généré. Ne pas publier avant tests bloquants réussis.
+## Validation Windows — 9 décembre 2026 (P01.04)
+Node 26.14.0, npm 12.2.3, Remotion 4.0.549 aligné, esbuild 0.28.1 autorisé explicitement dans allowScripts. Verrou npm publié dans 31add84fd7a457bdb8c3ac37d6ad3139cc46ee1b. npm install et npm ci réussis initialement en 4.0.548; audit initial : six alertes élevées liées à ws, corrigées par la mise à jour coordonnée vers 4.0.549 (audit utilisateur : 0 vulnérabilité). TypeScript, ESLint, Prettier et Vitest (2/2) réussis avant cette mise à jour; nouvelle exécution non attestée. ESLint 9 obsolète, migration à traiter séparément.
+Rendus Windows réels à 360x640 et 1080x1920, 30 FPS, 150 images, 5 s, H.264 et AAC LC 48 kHz stéréo, audio 5,013 s. PNG alpha validé par pixels dans les deux rendus. Tailles MP4 : 313224 et 427470 octets. Chromium Headless Shell 158.0.8127.2 téléchargé. Échec ENOBUFS initial en pleine résolution corrigé par tampon RGB dimensionné et contrôle de longueur (commit e97c4b2cc4a9b2fe35aa3410b32a282df03ea1f8); nouveau rendu Full HD PASS confirmé par journal utilisateur. Les médias générés ne sont pas versionnés.
+Restent à attester : npm ci sur verrou final, contrôles qualité après correctif, Studio interactif, bootstrap idempotent, intégration des scripts PowerShell communs, chemins avec espaces, régression Python. Alpha vidéo exploratoire reporté à P05.06/P07.04. Licence à confirmer avant exploitation commerciale. Statut WAITING_LOCAL_VALIDATION; P01.05 non validée.
+

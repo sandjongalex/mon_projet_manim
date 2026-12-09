@@ -6,7 +6,8 @@ Statuts : PENDING, IN_PROGRESS, WAITING_LOCAL_VALIDATION, VALIDATED, BLOCKED.
 | P01.01 | Audit environnement | Aucun | VALIDATED |
 | P01.02 | Initialisation du dépôt, architecture et AGENTS.md | P01.01 | VALIDATED |
 | P01.03 | Configuration Python et verrouillage | P01.02 | VALIDATED |
-| P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | PENDING |
+| P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | WAITING_LOCAL_VALIDATION |
+| P01.05 | Intégration continue et validation phase 1 | P01.04 | BLOCKED |
 
 ## P01.01 — preuve locale transmise le 7 décembre 2026
 Deux exécutions doctor.ps1 sur Windows 11 Pro x64, PowerShell 5.1 : syntaxe, Python 3.12.6 (.venv), pip 24.2, uv 0.11.21, Git 2.50.1, Node 26.14.0/npm 11.2.0, FFmpeg/FFprobe 9.1, Chrome et MiKTeX détectés. FFmpeg a généré H.264/AAC 160×240 et FFprobe les a confirmés. Test commande absente et chemin avec espaces réussis.
@@ -28,4 +29,9 @@ Fichiers créés : pyproject.toml, uv.lock, .python-version, manim.cfg, scripts/
 Python 3.12.6, uv : résolution de 78 paquets; synchronisation verrouillée confirmée par bootstrap corrigé. Tests rapides : 5 réussis; intégration : 10 réussis; rendu Manim Cairo : 6 réussis (dont les 5 tests unitaires). Ruff lint et formatage : réussis (28 fichiers); mypy : aucun problème dans 9 fichiers. Correction du formatage et du scope pytest-asyncio appliquée. Avertissement audioop de Pydub non bloquant sous Python 3.12. Verrou réel publié : commit 4caac649dd63cacb0ca1b00a6f516985ab36c153. Manim 0.22.1, Edge-TTS 7.4.2, Pydantic 2.14.4, jsonschema 4.26.0, HTTPX 0.29.0, Pillow 13.0.0, python-dotenv 1.2.4, Typer 0.29.3, Rich 15.0.0, pytest 9.2.0, pytest-cov 7.1.0, pytest-asyncio 1.5.0, Ruff 0.17.6, mypy 2.4.1, Packaging 26.4 (versions lues dans uv.lock).
 Réserves : voix et WordBoundary réseau non testés; idempotence de bootstrap sur deux exécutions réussies, contrôle exhaustif des exclusions et reproduction sur clone neuf non démontrés. Rendu 1080x1920 et alpha non validés. Ressources disque/RAM à surveiller. Aucun moteur métier développé.
 
-Prochain prompt : P01.04, non démarré.
+## Validation Windows — 9 décembre 2026 (P01.04)
+Node 26.14.0, npm 12.2.3, Remotion 4.0.549 aligné, esbuild 0.28.1 autorisé explicitement dans allowScripts. Verrou npm publié dans 31add84fd7a457bdb8c3ac37d6ad3139cc46ee1b. npm install et npm ci réussis initialement en 4.0.548; audit initial : six alertes élevées liées à ws, corrigées par la mise à jour coordonnée vers 4.0.549 (audit utilisateur : 0 vulnérabilité). TypeScript, ESLint, Prettier et Vitest (2/2) réussis avant cette mise à jour; nouvelle exécution non attestée. ESLint 9 obsolète, migration à traiter séparément.
+Rendus Windows réels à 360x640 et 1080x1920, 30 FPS, 150 images, 5 s, H.264 et AAC LC 48 kHz stéréo, audio 5,013 s. PNG alpha validé par pixels dans les deux rendus. Tailles MP4 : 313224 et 427470 octets. Chromium Headless Shell 158.0.8127.2 téléchargé. Échec ENOBUFS initial en pleine résolution corrigé par tampon RGB dimensionné et contrôle de longueur (commit e97c4b2cc4a9b2fe35aa3410b32a282df03ea1f8); nouveau rendu Full HD PASS confirmé par journal utilisateur. Les médias générés ne sont pas versionnés.
+Restent à attester : npm ci sur verrou final, contrôles qualité après correctif, Studio interactif, bootstrap idempotent, intégration des scripts PowerShell communs, chemins avec espaces, régression Python. Alpha vidéo exploratoire reporté à P05.06/P07.04. Licence à confirmer avant exploitation commerciale. Statut WAITING_LOCAL_VALIDATION; P01.05 non validée.
+
+Prochain prompt : P01.05 après clôture des vérifications obligatoires P01.04.
