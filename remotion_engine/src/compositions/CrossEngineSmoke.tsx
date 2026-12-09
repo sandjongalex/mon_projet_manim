@@ -13,7 +13,9 @@ export const CrossEngineSmoke = ({ title, audio, animation, alpha }: CrossEngine
   return (
     <AbsoluteFill style={{ backgroundColor: '#0F172A', color: '#F8FAFC', fontFamily: 'Arial' }}>
       <Audio src={staticFile(audio)} />
-      <div style={{ position: 'absolute', top: 85, width: '100%', textAlign: 'center', fontSize: 36 }}>
+      <div
+        style={{ position: 'absolute', top: 85, width: '100%', textAlign: 'center', fontSize: 36 }}
+      >
         {title}
       </div>
       <div style={{ position: 'absolute', left: 90, top: 140, width: 180, height: 320 }}>
