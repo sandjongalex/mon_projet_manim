@@ -5,17 +5,9 @@ export type Path = string;
 
 export type Mode = 'silent' | 'music_only' | 'narrated';
 
-export type Format = {
-  width: number;
-  height: number;
-  fps: number;
-};
+export type Format = { width: number; height: number; fps: number };
 
-export type Word = {
-  word: string;
-  start_ms: number;
-  end_ms: number;
-};
+export type Word = { word: string; start_ms: number; end_ms: number };
 
 export type Track = {
   track_id: string;
@@ -24,11 +16,7 @@ export type Track = {
   start_ms: number;
   end_ms: number;
   license_reference: string;
-  words?: Array<{
-    word: string;
-    start_ms: number;
-    end_ms: number;
-  }>;
+  words?: Array<{ word: string; start_ms: number; end_ms: number }>;
   scene_id?: string;
   segment_id?: string;
 };
@@ -36,7 +24,16 @@ export type Track = {
 export type Event = {
   event_id: string;
   scene_id: string;
-  event_type: 'educational_text' | 'speech_caption' | 'animation' | 'media' | 'transition' | 'visual_effect' | 'narration' | 'music' | 'sound_effect';
+  event_type:
+    | 'educational_text'
+    | 'speech_caption'
+    | 'animation'
+    | 'media'
+    | 'transition'
+    | 'visual_effect'
+    | 'narration'
+    | 'music'
+    | 'sound_effect';
   start_ms: number;
   end_ms: number;
   target_reference: string;
@@ -63,11 +60,7 @@ export type SpeechCaption = {
   content: string;
   start_ms: number;
   end_ms: number;
-  words?: Array<{
-    word: string;
-    start_ms: number;
-    end_ms: number;
-  }>;
+  words?: Array<{ word: string; start_ms: number; end_ms: number }>;
 };
 
 export type Scene = {
@@ -92,24 +85,27 @@ export type Scene = {
   }>;
   events: Array<{
     event_id: string;
-    event_type: 'educational_text' | 'speech_caption' | 'animation' | 'media' | 'transition' | 'visual_effect' | 'narration' | 'music' | 'sound_effect';
+    event_type:
+      | 'educational_text'
+      | 'speech_caption'
+      | 'animation'
+      | 'media'
+      | 'transition'
+      | 'visual_effect'
+      | 'narration'
+      | 'music'
+      | 'sound_effect';
     target_reference: string;
     start_ms: number;
     end_ms: number;
   }>;
-  narration_segments?: Array<{
-    segment_id: string;
-    text: string;
-  }>;
+  narration_segments?: Array<{ segment_id: string; text: string }>;
   media_requirements?: Array<{
     asset_id: string;
     description: string;
     kind: 'image' | 'video' | 'music' | 'sound_effect';
   }>;
-  animation_requests?: Array<{
-    animation_id: string;
-    description: string;
-  }>;
+  animation_requests?: Array<{ animation_id: string; description: string }>;
   transitions?: Array<{
     transition_id: string;
     kind: 'cut' | 'fade' | 'slide' | 'crossfade';
@@ -120,18 +116,10 @@ export type Scene = {
     kind: 'highlight' | 'zoom' | 'pulse' | 'fade';
     description: string;
   }>;
-  audio_cues?: Array<{
-    cue_id: string;
-    asset_id: string;
-    kind: 'music' | 'sound_effect';
-  }>;
+  audio_cues?: Array<{ cue_id: string; asset_id: string; kind: 'music' | 'sound_effect' }>;
 };
 
-export type SceneTime = {
-  scene_id: string;
-  start_ms: number;
-  end_ms: number;
-};
+export type SceneTime = { scene_id: string; start_ms: number; end_ms: number };
 
 export type QcResult = {
   check_id: string;

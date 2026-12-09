@@ -11,9 +11,6 @@ export type ProjectConfig = {
     narration: boolean;
     music: boolean;
     sound_effects: boolean;
-    voice?: {
-      provider: string;
-      voice_id: string;
-    };
+    voice?: { provider: string; voice_id: string };
   };
 };

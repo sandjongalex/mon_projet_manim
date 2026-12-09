@@ -67,7 +67,7 @@ for (const [name, schema] of Object.entries(schemas)) {
   const refs = [...new Set(matches.map((match) => pascal(match[1])))]
     .filter((ref) => new RegExp('\\b' + ref + '\\b').test(body))
     .sort();
-  const imports = refs.length ? "import type { " + refs.join(', ') + " } from './common';\n\n" : '';
+  const imports = refs.length ? 'import type { ' + refs.join(', ') + " } from './common';\n\n" : '';
   files[name.replaceAll('_', '-') + '.ts'] =
     header + imports + 'export type ' + names[name] + ' = ' + body + ';\n';
 }
@@ -109,4 +109,6 @@ for (const [name, source] of Object.entries(formatted)) {
     await writeFile(path, source, 'utf8');
   }
 }
-console.log(Object.keys(formatted).length + ' contract files ' + (check ? 'verified' : 'generated'));
+console.log(
+  Object.keys(formatted).length + ' contract files ' + (check ? 'verified' : 'generated'),
+);
