@@ -11,9 +11,7 @@ pytestmark = pytest.mark.integration
 
 
 def run(*args: str, cwd: Path | None = None) -> str:
-    result = subprocess.run(
-        args, cwd=cwd, capture_output=True, text=True, timeout=600, check=False
-    )
+    result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=600, check=False)
     assert result.returncode == 0, result.stderr
     return result.stdout
 
@@ -24,7 +22,16 @@ def tool(name: str) -> str:
 
 def probe(path: Path) -> dict:
     return json.loads(
-        run(tool("ffprobe"), "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path))
+        run(
+            tool("ffprobe"),
+            "-v",
+            "error",
+            "-show_streams",
+            "-show_format",
+            "-of",
+            "json",
+            str(path),
+        )
     )
 
 
@@ -64,8 +71,8 @@ def make_animation(folder: Path) -> Path:
         "from manim import Scene, Rectangle, Circle, Text, Create, FadeIn, LEFT, RIGHT, DOWN\n"
         "class PhaseOne(Scene):\n"
         "    def construct(self):\n"
-        "        r = Rectangle(color=\"#38BDF8\").shift(LEFT)\n"
-        "        c = Circle(color=\"#FACC15\").shift(RIGHT)\n"
+        '        r = Rectangle(color="#38BDF8").shift(LEFT)\n'
+        '        c = Circle(color="#FACC15").shift(RIGHT)\n'
         "        t = Text('MANIM', font_size=32).shift(DOWN*2)\n"
         "        self.play(Create(r), FadeIn(c), FadeIn(t), run_time=1)\n"
         "        self.play(c.animate.shift(LEFT), run_time=1)\n"
