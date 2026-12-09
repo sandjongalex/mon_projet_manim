@@ -26,3 +26,5 @@ Desktop.ini
 
 .ruff_cache/
 .mypy_cache/
+
+/reports/

@@ -49,3 +49,6 @@ Licence Remotion v4.0.549 consultée le 09/12/2026 : https://github.com/remotion
 
 ## P01.05 — infrastructure initiale
 Tests et workflows initiaux, script Quick/Full, composition de test inter-moteurs. Exécution cible non attestée; phase 2 bloquée. Aucun changement de verrou.
+
+## P01.05 — recette du 9 décembre 2026
+Windows local : Full PASS, 16 tests Python réussis, 1 réseau désélectionné, 46,49 s; Ruff lint et format (40 fichiers), mypy (9), TypeScript, ESLint, Prettier, Vitest 2/2 PASS. CrossEngineSmoke : assertions 360x640, 30 fps, 90 images, H264/AAC 48 kHz, durée 3 s ±0,15 s, décodage complet et pixels alpha PASS. SmokeTest séparé 5 s/150 images, 313224 octets, audio 5,013 s, alpha PASS. CI 48384058185 sur 785c96f : Linux PASS, Windows FAIL uniquement Prettier sur trois .mjs; 14 tests Python Windows PASS; deux rapports publiés (artefacts 16325047310, 16323752955). Correctif .gitattributes LF pour mjs/cjs, à vérifier par nouvelle CI; reports ignorés. Workflow manuel audiovisuel non exécuté. Réseau et vidéo alpha facultatifs non exécutés. Phase 2 bloquée en attente des preuves CI restantes.
