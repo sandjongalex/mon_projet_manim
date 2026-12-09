@@ -153,7 +153,7 @@ def test_voice(tmp_path: Path) -> None:
                     boundaries.append(event)
         return boundaries
 
-    boundaries = asyncio.run(generate())
+    boundaries = asyncio.run(asyncio.wait_for(generate(), timeout=60))
     assert audio.stat().st_size > 0
     assert float(probe(audio)["format"]["duration"]) > 0
     assert boundaries and all(e["offset"] >= 0 and e["duration"] > 0 for e in boundaries)

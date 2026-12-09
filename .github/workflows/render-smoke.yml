@@ -1,0 +1,50 @@
+name: Audiovisual smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      ALEXTECH_TEST_ARTIFACTS: reports/render
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.6'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.21'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: remotion_engine/package-lock.json
+      - name: System dependencies Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+      - name: System dependencies Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: uv lock --check
+      - run: uv sync --locked --no-python-downloads
+      - run: npm install -g npm@12.2.3
+      - run: npm ci
+        working-directory: remotion_engine
+      - run: uv run --no-sync pytest -ra -m "render and not network" --junitxml=reports/render.xml
+      - run: npm run render:smoke
+        working-directory: remotion_engine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audiovisual-smoke
+          path: |
+            reports/render.xml
+            reports/render/
+          retention-days: 7

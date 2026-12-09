@@ -1,0 +1,2 @@
+# Phase 1 — provisional validation
+P01.01–P01.04: validated with reservations in PROGRESS.md. P01.05: WAITING_LOCAL_VALIDATION. New tests and workflows require actual execution; no new PASS asserted. T01–T45 remain to be assessed against the new revision; prior Windows evidence is not a substitute for CI. T26 video alpha and T43 network are optional. Phase 2 blocked until required CI and cross-engine evidence exists.
