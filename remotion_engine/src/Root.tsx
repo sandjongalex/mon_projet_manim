@@ -1,4 +1,5 @@
 import { Composition } from 'remotion';
+import { DS3231Cinema } from './compositions/DS3231Cinema';
 import { DS3231Pilot } from './compositions/DS3231Pilot';
 import { CrossEngineSmoke } from './compositions/CrossEngineSmoke';
 import { SmokeTest } from './compositions/SmokeTest';
@@ -7,6 +8,15 @@ import { SMOKE } from './utils/smoke';
 export const Root = () => (
   <>
     <Composition {...SMOKE} component={SmokeTest} />
+    <Composition
+      id="DS3231-Cinema"
+      component={DS3231Cinema}
+      durationInFrames={1350}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ arduinoPhoto: '', rtcPhoto: '' }}
+    />
     <Composition
       id="DS3231-Pilot"
       component={DS3231Pilot}

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "studio": "node scripts/smoke-render.mjs --prepare && remotion studio src/index.ts --host=127.0.0.1",
+    "render:cinema": "remotion render src/index.ts DS3231-Cinema out/ds3231-cinema.mp4 --codec=h264",
     "render:pilot": "remotion render src/index.ts DS3231-Pilot out/ds3231-pilot.mp4 --codec=h264",
     "render:smoke": "node scripts/smoke-render.mjs",
     "test": "vitest run",
