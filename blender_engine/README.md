@@ -1,28 +1,23 @@
-# Atelier 3D DS3231 — premier pilote
+# Atelier DS3231 : profils de rendu
 
-Blender 4.5 LTS, Python embarqué. Modèles procéduraux originaux et simplifiés
-(Arduino Uno, DS3231), non issus de CAD constructeur. Les prises et positions
-des broches ne sont pas des références mécaniques exactes. Ne pas utiliser
-comme plan de fabrication. Pas de photographies tierces intégrées.
-
-Depuis la racine du dépôt :
+Depuis la racine, mesurer d'abord :
 
 ```powershell
-blender --background --python-exit-code 1 --python blender_engine/ds3231_workshop.py -- --mode build
-blender --background --python-exit-code 1 --python blender_engine/ds3231_workshop.py -- --mode preview
+powershell -ExecutionPolicy Bypass -File blender_engine/render_workshop.ps1 -Profile draft -Benchmark
 ```
 
-Ouvrir build/ds3231_3d/workshop.blend dans Blender, passer en vue caméra
-(Numpad 0) et lire la timeline. Les six PNG preview permettent de valider
-le cadrage et les matériaux avant un rendu long.
-
-Rendu complet en 1350 PNG et conversion MP4 :
+Le benchmark rend quatre images et exclut la première (initialisation) de son estimation. Puis produire la vidéo complète :
 
 ```powershell
-blender --background --python-exit-code 1 --python blender_engine/ds3231_workshop.py -- --mode render
-ffmpeg -framerate 30 -i build/ds3231_3d/frame_%04d.png -c:v libx264 -pix_fmt yuv420p build/ds3231_3d/workshop.mp4
+powershell -ExecutionPolicy Bypass -File blender_engine/render_workshop.ps1 -Profile draft
 ```
 
-Ce premier atelier fournit la couche 3D. Les textes, heures et CTA seront
-superposés dans Remotion; la vidéo 3D seule ne constitue pas encore le montage
-pédagogique final. La recette Blender doit être réalisée sur la machine cible.
+draft : 540x960, 8 samples, 675 images distinctes à 15 fps, doublées à 30 fps pour le montage.
+fast : 1080x1920, 16 samples, 1350 images.
+quality : 1080x1920, 64 samples, 1350 images.
+
+Le montage Remotion final reste 1080x1920, 45 secondes, 30 fps, même en draft (images 3D agrandies).
+Les profils utilisent des dossiers distincts. Les images existantes ne sont pas écrasées lors du rendu d'animation. Pour régénérer après modification de la scène, renommer ou supprimer manuellement le dossier du profil concerné. Les anciens PNG à la racine de build/ds3231_3d sont conservés et ne sont pas utilisés.
+
+Le script assemble les PNG, copie la couche 3D dans Remotion et exporte out/ds3231-workshop.mp4.
+Les timings réels dépendent du matériel. Les profils rapides réduisent la précision des ombres et l'anticrénelage.

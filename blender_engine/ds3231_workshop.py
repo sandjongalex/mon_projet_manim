@@ -7,6 +7,7 @@ The geometry is an original schematic 3D reconstruction, not manufacturer CAD.
 import argparse
 import math
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -331,25 +332,51 @@ def build():
     return scene
 
 
+# Separate outputs prevent mixing PNGs from different quality settings.
+PROFILES = {
+    "draft": (50, 8, 2),
+    "fast": (100, 16, 1),
+    "quality": (100, 64, 1),
+}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("build", "preview", "render"), default="build")
+    parser.add_argument("--mode", choices=("build", "preview", "benchmark", "render"), default="build")
+    parser.add_argument("--profile", choices=tuple(PROFILES), default="draft")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "ds3231_3d")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    args.output.mkdir(parents=True, exist_ok=True)
+    percent, samples, step = PROFILES[args.profile]
+    output = args.output / args.profile
+    output.mkdir(parents=True, exist_ok=True)
     scene = build()
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = str(args.output / "frame_")
-    if args.mode == "preview":
-        scene.render.resolution_percentage = 35
-    else:
-        scene.render.resolution_percentage = 100
-    bpy.ops.wm.save_as_mainfile(filepath=str(args.output / "workshop.blend"))
-    if args.mode == "preview":
-        for sec in (2, 8, 17, 24, 36, 41):
-            scene.frame_set(frame(sec))
-            scene.render.filepath = str(args.output / f"preview_{sec:02d}.png")
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.compression = 15
+    scene.render.resolution_percentage = percent
+    scene.eevee.taa_render_samples = samples
+    scene.render.filepath = str(output / "frame_")
+    scene.render.use_overwrite = False
+    scene.render.use_placeholder = False
+    scene.frame_step = step
+    print(f"PROFILE {args.profile}: {percent}% / {samples} samples / step {step}", flush=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(output / "workshop.blend"))
+    if args.mode in ("preview", "benchmark"):
+        frames = [frame(sec) for sec in (2, 8, 17, 24, 36, 41)] if args.mode == "preview" else [1, 3, 1081, 1231]
+        times = []
+        for index, number in enumerate(frames):
+            scene.frame_set(number)
+            scene.render.filepath = str(output / f"{args.mode}_{number:04d}.png")
+            start = time.perf_counter()
             bpy.ops.render.render(write_still=True)
+            elapsed = time.perf_counter() - start
+            print(f"BENCH frame={number} seconds={elapsed:.2f}", flush=True)
+            if index > 0:
+                times.append(elapsed)
+        if args.mode == "benchmark":
+            average = sum(times) / len(times)
+            count = len(range(scene.frame_start, scene.frame_end + 1, step))
+            print(f"BENCH average={average:.2f}s frames={count} estimated_render_minutes={average * count / 60:.1f}", flush=True)
     elif args.mode == "render":
         bpy.ops.render.render(animation=True)
 
