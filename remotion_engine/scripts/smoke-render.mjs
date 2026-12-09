@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ffmpeg = process.env.ALEXTECH_FFMPEG_PATH || 'ffmpeg';
 const ffprobe = process.env.ALEXTECH_FFPROBE_PATH || 'ffprobe';
-const run = (tool, args) => execFileSync(tool, args, { cwd: root, timeout: 120000 });
+const run = (tool, args, maxBuffer = 1024 * 1024) =>
+  execFileSync(tool, args, { cwd: root, timeout: 120000, maxBuffer });
 const args = process.argv.slice(2);
 try {
   assert(
@@ -93,19 +94,24 @@ try {
       assert(Math.abs(Number(metadata.format.duration) - 5) < 0.15);
       assert(Math.abs(Number(a.duration) - 5) < 0.15);
       assert(Math.abs(Number(a.start_time)) < 0.1);
-      const pixels = run(ffmpeg, [
-        '-v',
-        'error',
-        '-i',
-        outputLocation,
-        '-frames:v',
-        '1',
-        '-f',
-        'rawvideo',
-        '-pix_fmt',
-        'rgb24',
-        '-',
-      ]);
+      const pixels = run(
+        ffmpeg,
+        [
+          '-v',
+          'error',
+          '-i',
+          outputLocation,
+          '-frames:v',
+          '1',
+          '-f',
+          'rawvideo',
+          '-pix_fmt',
+          'rgb24',
+          '-',
+        ],
+        v.width * v.height * 3 + 1024 * 1024,
+      );
+      assert.equal(pixels.length, v.width * v.height * 3);
       const pixel = (x, y) => {
         const i = (Math.round(y * scale) * v.width + Math.round(x * scale)) * 3;
         return [...pixels.subarray(i, i + 3)];
