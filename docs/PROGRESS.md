@@ -63,3 +63,6 @@ Base 41cbe7728144cb4aacc1d7e9ccdf7068a7a9d602. Aucun schéma antérieur publié;
 
 ## Clôture P02.01-R1
 CI Windows/Linux réussie sur 8d0bad15833af3c5f5cf78025d4f3e674cf0890c : https://github.com/sandjongalex/mon_projet_manim/actions/runs/48394859717. P02.02 autorisé. Aucun développement audio nécessaire.
+
+## P02.02 — lot Python intermédiaire
+Publication sur main pour permettre la recette utilisateur : registre, chargeur, validation structurelle, erreurs, utilitaires temporels, modèles Pydantic de premier niveau dérivés des schémas, sérialisation, validation croisée initiale et tests unitaires. Ce lot est IN_PROGRESS, non validé; tests P02.02, Ruff et mypy à exécuter. Génération et validation TypeScript, parité, modèles imbriqués et contrôles sémantiques complémentaires restent à livrer. Aucun changement de schéma, aucun moteur métier ni audio. P02.03 interdit avant clôture.

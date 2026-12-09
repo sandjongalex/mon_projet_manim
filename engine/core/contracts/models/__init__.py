@@ -1,0 +1,75 @@
+"""Models derived at import time from official JSON Schema definitions."""
+
+from typing import Any, ClassVar
+
+from pydantic import BaseModel, ConfigDict, create_model, model_validator
+
+from ..registry import get_schema, get_supported_versions, reference_registry
+from ..schema_validator import validate_contract
+
+
+class ContractModel(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    contract_name: ClassVar[str]
+
+    @model_validator(mode="before")
+    @classmethod
+    def check_schema(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            raise ValueError("Contract must be an object")
+        report = validate_contract(cls.contract_name, value)
+        if report.errors:
+            issue = report.errors[0]
+            raise ValueError(f"{issue.error_code} at {issue.json_pointer}")
+        return value
+
+
+def _annotation(schema: dict[str, Any]) -> Any:
+    if "$ref" in schema:
+        resolved = reference_registry().resolver().lookup(schema["$ref"]).contents
+        return _annotation(resolved)
+    kind = schema.get("type")
+    if kind == "integer":
+        return int | float
+    if kind == "number":
+        return int | float
+    if kind == "string" or isinstance(schema.get("const"), str):
+        return str
+    if kind == "boolean":
+        return bool
+    if kind == "array":
+        return list[_annotation(schema["items"])]
+    if kind == "object":
+        return dict[str, Any]
+    if "enum" in schema and all(isinstance(v, str) for v in schema["enum"]):
+        return str
+    raise ValueError("Unsupported schema type")
+
+
+def _model(name: str, class_name: str) -> type[ContractModel]:
+    schema = get_schema(name, get_supported_versions(name)[0])
+    required = set(schema["required"])
+    fields: dict[str, Any] = {}
+    for key, definition in schema["properties"].items():
+        annotation = _annotation(definition)
+        fields[key] = (annotation, ...) if key in required else (annotation | None, None)
+    base = type(class_name + "Base", (ContractModel,), {"contract_name": name})
+    return create_model(class_name, __base__=base, **fields)
+
+
+ProjectConfig = _model("project", "ProjectConfig")
+ScriptDocument = _model("script", "ScriptDocument")
+TimelineDocument = _model("timeline", "TimelineDocument")
+MediaManifest = _model("media_manifest", "MediaManifest")
+AnimationManifest = _model("animation_manifest", "AnimationManifest")
+CaptionsDocument = _model("captions", "CaptionsDocument")
+RenderManifest = _model("render_manifest", "RenderManifest")
+QualityControlReport = _model("qc_report", "QualityControlReport")
+
+MODELS = {
+    model.contract_name: model
+    for model in (
+        ProjectConfig, ScriptDocument, TimelineDocument, MediaManifest,
+        AnimationManifest, CaptionsDocument, RenderManifest, QualityControlReport,
+    )
+}
