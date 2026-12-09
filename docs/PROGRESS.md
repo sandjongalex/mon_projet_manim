@@ -75,3 +75,6 @@ Recette locale 461e5fd confirmée : Ruff lint et format (56 fichiers), mypy (18 
 
 ### P02.02 — correction de la recette TypeScript
 Sur e111ca8 : npm ci OK (374 packages, 0 vulnérabilité signalée), génération et vérification de 11 fichiers OK après régénération locale, tsc OK; Vitest 9/25, 16 échecs de compilation strictRequired; ESLint 2 erreurs URL; Prettier 3 fichiers. Correctif ciblé strictRequired=false (validation required intacte), import URL et formatage. Nouvelle recette nécessaire. Les fichiers générés canoniques doivent encore être synchronisés depuis la génération locale avant activation du contrôle de dérive dans CI.
+
+### P02.02 — recette TypeScript et intégration parité
+Sur 6430371 : 25/25 tests Vitest, tsc et ESLint OK. Sur 2e5a18a : Prettier et check:types OK; générés canoniques publiés par utilisateur. Ajout des scripts centraux, 192 décisions communes par langage, documentation et contrôle de dérive CI. Nouvelle recette requise. P02.02 IN_PROGRESS; modèles imbriqués et couverture sémantique complète non terminés.

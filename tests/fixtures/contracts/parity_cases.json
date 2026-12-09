@@ -1,0 +1,55 @@
+[
+  {
+    "id": "original",
+    "op": "identity",
+    "expected": true
+  },
+  {
+    "id": "unknown-version",
+    "op": "set",
+    "key": "schema_version",
+    "value": "99.0.0",
+    "expected": false
+  },
+  {
+    "id": "wrong-type",
+    "op": "set",
+    "key": "project_id",
+    "value": 123,
+    "expected": false
+  },
+  {
+    "id": "unknown-property",
+    "op": "set",
+    "key": "unexpected",
+    "value": true,
+    "expected": false
+  },
+  {
+    "id": "missing-required",
+    "op": "delete",
+    "key": "project_id",
+    "expected": false
+  },
+  {
+    "id": "wrong-mode",
+    "op": "set",
+    "key": "production_mode",
+    "value": "invalid",
+    "expected": false
+  },
+  {
+    "id": "wrong-version-type",
+    "op": "set",
+    "key": "schema_version",
+    "value": 1,
+    "expected": false
+  },
+  {
+    "id": "null-identifier",
+    "op": "set",
+    "key": "project_id",
+    "value": null,
+    "expected": false
+  }
+]
