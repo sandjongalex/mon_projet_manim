@@ -21,3 +21,13 @@ Les profils utilisent des dossiers distincts. Les images existantes ne sont pas 
 
 Le script assemble les PNG, copie la couche 3D dans Remotion et exporte out/ds3231-workshop.mp4.
 Les timings réels dépendent du matériel. Les profils rapides réduisent la précision des ombres et l'anticrénelage.
+
+## Reprise sans Blender
+
+Si toutes les images ont été générées mais que FFmpeg ou Remotion échoue :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File blender_engine/render_workshop.ps1 -Profile draft -SkipBlender
+```
+
+L'encodeur lit les PNG dans l'ordre via image2pipe, impose la cadence source (15 ou 30 fps), puis valide avec ffprobe la durée de 45 secondes, les 1350 images, la résolution et les 30 fps avant de remplacer le MP4. Les PNG existants ne sont pas modifiés. Python et ffprobe doivent être disponibles dans le PATH.
