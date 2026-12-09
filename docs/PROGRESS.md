@@ -69,3 +69,6 @@ Publication sur main pour permettre la recette utilisateur : registre, chargeur,
 
 ### P02.02 — recette Windows du lot Python
 Sur ecc4ccc : Python 3.12.6, pytest 9.2.0 : 13/13 API (43,23 s), régression 66/66 (56,20 s), 3 désélectionnés, 1 avertissement audioop. Ruff lint PASS; format FAIL sur 5 fichiers; mypy FAIL sur annotation dynamique list. Correctifs appliqués selon le diff Ruff et GenericAlias explicite; nouvelle recette requise. TypeScript et parité non livrés. P02.02 IN_PROGRESS.
+
+### P02.02 — lot TypeScript
+Recette locale 461e5fd confirmée : Ruff lint et format (56 fichiers), mypy (18 fichiers), tests 13/13 en 43,93 s. Génération TypeScript à partir des schémas, validateur Ajv 2020, exemples et tests ajoutés. Lockfile adapté à Ajv 8 en préservant Ajv 6 pour ESLint. Génération, npm ci, format, typage et parité restent à valider dans l'environnement cible. P02.02 IN_PROGRESS; aucun moteur métier.

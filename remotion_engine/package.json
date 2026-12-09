@@ -13,13 +13,17 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check src scripts tests \"*.ts\" \"*.mjs\" \"*.json\"",
-    "format": "prettier --write src scripts tests \"*.ts\" \"*.mjs\" \"*.json\""
+    "format": "prettier --write src scripts tests \"*.ts\" \"*.mjs\" \"*.json\"",
+    "generate:types": "node scripts/generate-types.mjs",
+    "check:types": "node scripts/generate-types.mjs --check",
+    "test:contracts": "vitest run tests/contracts.test.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",
     "@remotion/cli": "4.0.549",
     "@remotion/media": "4.0.549",
     "@remotion/renderer": "4.0.549",
+    "ajv": "8.20.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "4.0.549"
