@@ -1,0 +1,5 @@
+/out/
+/public/smoke-assets/
+/.cache/
+/coverage/
+*.tsbuildinfo
