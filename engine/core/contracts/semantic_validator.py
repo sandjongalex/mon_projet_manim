@@ -61,7 +61,9 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
     captions = index("captions", "speech_captions", "caption_id")
     media = index("media_manifest", "assets", "asset_id")
     animations = index("animation_manifest", "animations", "animation_id")
-    index("qc_report", "checks", "check_id")
+    checks = index("qc_report", "checks", "check_id")
+    declared_events: set[str] = set()
+    declared_texts: set[str] = set()
     if list(scenes) != list(scripts):
         fail("timeline", "/scenes", "SCENE_ORDER_MISMATCH")
     cursor = 0
@@ -92,7 +94,45 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
                 fail("script", f"/scenes/{i}", "INVALID_REFERENCE")
             elif max(x["end_ms"] for x in voice) - a + script.get("padding_ms", 0) != duration:
                 fail("script", f"/scenes/{i}", "DURATION_MISMATCH")
+        for field, key in (
+            ("narration_segments", "segment_id"),
+            ("transitions", "transition_id"),
+            ("visual_effects", "effect_id"),
+            ("media_requirements", "asset_id"),
+            ("animation_requests", "animation_id"),
+            ("audio_cues", "cue_id"),
+        ):
+            items = script.get(field, [])
+            if len({item[key] for item in items}) != len(items):
+                fail("script", f"/scenes/{i}/{field}", "DUPLICATE_IDENTIFIER")
+        for field, key, manifest in (
+            ("media_requirements", "asset_id", media),
+            ("animation_requests", "animation_id", animations),
+            ("audio_cues", "asset_id", media),
+        ):
+            for j, item in enumerate(script.get(field, [])):
+                if item[key] not in manifest:
+                    fail("script", f"/scenes/{i}/{field}/{j}/{key}", "INVALID_REFERENCE")
+        for j, text in enumerate(script["educational_texts"]):
+            pointer = f"/scenes/{i}/educational_texts/{j}"
+            tid = text["text_id"]
+            if tid in declared_texts:
+                fail("script", pointer, "DUPLICATE_IDENTIFIER")
+            declared_texts.add(tid)
+            start, end = text["start_ms"], text["end_ms"]
+            if not validate_interval(start, end, duration):
+                fail("script", pointer, "INVALID_TIME_RANGE")
+            if any(item["duration_ms"] > end - start for item in text["animations"]):
+                fail("script", pointer, "DURATION_MISMATCH")
+            resolved_text = {**text, "start_ms": a + start, "end_ms": a + end}
+            if texts.get(tid) != resolved_text:
+                fail("script", pointer, "INVALID_REFERENCE")
         for j, event in enumerate(script["events"]):
+            if event["event_id"] in declared_events:
+                fail("script", f"/scenes/{i}/events/{j}", "DUPLICATE_IDENTIFIER")
+            declared_events.add(event["event_id"])
+            if not validate_interval(event["start_ms"], event["end_ms"], duration):
+                fail("script", f"/scenes/{i}/events/{j}", "INVALID_TIME_RANGE")
             resolved = events.get(event["event_id"])
             expected_event = {
                 **event,
@@ -102,6 +142,10 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
             }
             if resolved != expected_event:
                 fail("script", f"/scenes/{i}/events/{j}", "INVALID_REFERENCE")
+    if set(events) != declared_events:
+        fail("timeline", "/events", "INVALID_REFERENCE")
+    if set(texts) != declared_texts:
+        fail("captions", "/educational_texts", "INVALID_REFERENCE")
     if cursor != total:
         fail("timeline", "/total_duration_ms", "DURATION_MISMATCH")
     targets = {
@@ -163,4 +207,23 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
             fail("captions", f"/speech_captions/{i}", "INVALID_REFERENCE")
         elif not (track["start_ms"] <= caption["start_ms"] < caption["end_ms"] <= track["end_ms"]):
             fail("captions", f"/speech_captions/{i}", "INVALID_TIME_RANGE")
+    mode = p["production_mode"]
+    for check_id in ("video", "audio", "audio_license", "narration", "speech_sync"):
+        check = checks.get(check_id)
+        if check is None:
+            fail("qc_report", "/checks", "MISSING_REQUIRED_FIELD")
+            continue
+        not_applicable = (
+            (check_id in ("audio", "audio_license") and mode == "silent")
+            or (check_id in ("narration", "speech_sync") and mode != "narrated")
+        )
+        if (check["status"] == "not_applicable") != not_applicable:
+            fail("qc_report", "/checks", "INVALID_PRODUCTION_MODE")
+    failed = any(check["status"] == "fail" for check in checks.values())
+    if (documents["qc_report"]["status"] == "fail") != failed:
+        fail("qc_report", "/status", "QC_STATUS_MISMATCH")
+    for i, animation in enumerate(animations.values()):
+        if animation["video"]["fps"] != fps:
+            fail("animation_manifest", f"/animations/{i}/video/fps", "VIDEO_FORMAT_MISMATCH")
+    # A declared license reference or alpha flag is not proof of legal or physical validity.
     return report

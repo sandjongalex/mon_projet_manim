@@ -78,3 +78,6 @@ Sur e111ca8 : npm ci OK (374 packages, 0 vulnérabilité signalée), génératio
 
 ### P02.02 — recette TypeScript et intégration parité
 Sur 6430371 : 25/25 tests Vitest, tsc et ESLint OK. Sur 2e5a18a : Prettier et check:types OK; générés canoniques publiés par utilisateur. Ajout des scripts centraux, 192 décisions communes par langage, documentation et contrôle de dérive CI. Nouvelle recette requise. P02.02 IN_PROGRESS; modèles imbriqués et couverture sémantique complète non terminés.
+
+### P02.02 — recette parité et modèles imbriqués
+ad4d69c : scripts centraux OK, 24 tests parité Python, 49 tests Vitest, Ruff et mypy OK, tsc et ESLint OK. faa099a : formatage du test TypeScript publié par utilisateur. Nouveau lot : modèles imbriqués dérivés des schémas et contrôles sémantiques complémentaires, tests de régression du validateur de production. Nouvelle recette requise; validation physique et juridique hors périmètre. P02.02 IN_PROGRESS.

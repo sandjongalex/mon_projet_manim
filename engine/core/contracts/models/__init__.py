@@ -25,10 +25,10 @@ class ContractModel(BaseModel):
         return value
 
 
-def _annotation(schema: dict[str, Any]) -> Any:
+def _annotation(schema: dict[str, Any], name: str) -> Any:
     if "$ref" in schema:
         resolved = reference_registry().resolver().lookup(schema["$ref"]).contents
-        return _annotation(resolved)
+        return _annotation(resolved, name)
     kind = schema.get("type")
     if kind == "integer":
         return int | float
@@ -39,23 +39,30 @@ def _annotation(schema: dict[str, Any]) -> Any:
     if kind == "boolean":
         return bool
     if kind == "array":
-        return GenericAlias(list, _annotation(schema["items"]))
+        return GenericAlias(list, _annotation(schema["items"], name + "Item"))
     if kind == "object":
-        return dict[str, Any]
+        return create_model(
+            name, __config__=ConfigDict(strict=True, extra="forbid"), **_fields(schema, name)
+        )
     if "enum" in schema and all(isinstance(v, str) for v in schema["enum"]):
         return str
     raise ValueError("Unsupported schema type")
 
 
-def _model(name: str, class_name: str) -> type[ContractModel]:
-    schema = get_schema(name, get_supported_versions(name)[0])
-    required = set(schema["required"])
+def _fields(schema: dict[str, Any], class_name: str) -> dict[str, Any]:
+    required = set(schema.get("required", []))
     fields: dict[str, Any] = {}
     for key, definition in schema["properties"].items():
-        annotation = _annotation(definition)
+        field_name = class_name + "".join(part.title() for part in key.split("_"))
+        annotation = _annotation(definition, field_name)
         fields[key] = (annotation, ...) if key in required else (annotation | None, None)
+    return fields
+
+
+def _model(name: str, class_name: str) -> type[ContractModel]:
+    schema = get_schema(name, get_supported_versions(name)[0])
     base = type(class_name + "Base", (ContractModel,), {"contract_name": name})
-    return create_model(class_name, __base__=base, **fields)
+    return create_model(class_name, __base__=base, **_fields(schema, class_name))
 
 
 ProjectConfig = _model("project", "ProjectConfig")
