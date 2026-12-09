@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
 
 FPS = 30
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,13 +125,13 @@ def light(name, pos, power, size, color):
     obj.rotation_euler = (-obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def chip(parent, loc, size, name, mats):
+def chip(parent, loc, size, name, mats, leads=8):
     x, y, z = loc
     w, h = size
     cube(name, (x, y, z), (w, h, 0.18), mats["chip"], parent)
     for side in (-1, 1):
-        for i in range(10):
-            px = x - w * 0.42 + i * w * 0.84 / 9
+        for i in range(leads):
+            px = x - w * 0.42 + i * w * 0.84 / (leads - 1)
             cube(
                 "IC lead",
                 (px, y + side * (h / 2 + 0.07), z - 0.05),
@@ -144,12 +143,16 @@ def chip(parent, loc, size, name, mats):
     text(name + " marking", name, (x, y, z + 0.096), w * 0.13, mats["ink"], parent)
 
 
-def header(parent, x, y, count, mats):
+def header(parent, x, y, count, mats, labels=()):
     cube("Female header", (x, y, 0.25), (count * 0.24, 0.27, 0.30), mats["chip"], parent)
     for i in range(count):
         px = x + (i - (count - 1) / 2) * 0.24
         cube("Gold socket", (px, y, 0.405), (0.11, 0.11, 0.018), mats["gold"], parent, 0.005)
         cube("Socket cavity", (px, y, 0.419), (0.062, 0.062, 0.015), mats["chip"], parent, 0)
+        if labels:
+            mark = text("Pin " + labels[i], labels[i], (px, y - 0.25 if y > 0 else y + 0.20, 0.082), 0.105, mats["ink"], parent)
+            if len(labels[i]) > 2:
+                mark.rotation_euler.z = math.pi / 2
 
 
 def board(name, w, h, mat, mats):
@@ -177,13 +180,13 @@ def build():
     scene.world = bpy.data.worlds.new("Workshop ambient")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.12, 0.17, 0.2, 1)
-    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+    scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.20
 
     mats = {
-        "mat": material("Green cutting mat", (0.025, 0.15, 0.095), roughness=0.88),
-        "grid": material("Printed grid", (0.16, 0.32, 0.23)),
-        "uno": material("Teal solder mask", (0.025, 0.30, 0.35), metallic=0.15),
-        "rtc": material("Blue solder mask", (0.035, 0.10, 0.42), metallic=0.15),
+        "mat": material("Green cutting mat", (0.012, 0.085, 0.043), roughness=0.88),
+        "grid": material("Printed grid", (0.035, 0.14, 0.09)),
+        "uno": material("Teal solder mask", (0.012, 0.17, 0.21), metallic=0.15),
+        "rtc": material("Blue solder mask", (0.016, 0.045, 0.27), metallic=0.15),
         "chip": material("Black epoxy", (0.012, 0.016, 0.022)),
         "silver": material("Brushed nickel", (0.55, 0.61, 0.66), 0.82, 0.27),
         "gold": material("Gold plating", (0.68, 0.43, 0.10), 0.7),
@@ -196,53 +199,78 @@ def build():
         "led": material("Power LED", (0.08, 1.0, 0.2), emission=3),
         "signal": material("Logical signal", (0.1, 0.8, 1.0), emission=2),
     }
-    cube("Workshop mat", (0, 0, -0.2), (24, 24, 0.25), mats["mat"], bevel=0.04)
-    for i in range(-12, 13):
-        cube("Mat grid X", (i, 0, -0.071), (0.012, 24, 0.005), mats["grid"], bevel=0)
-        cube("Mat grid Y", (0, i, -0.071), (24, 0.012, 0.005), mats["grid"], bevel=0)
+    cube("Workshop mat", (0, 0, -0.2), (50, 50, 0.25), mats["mat"], bevel=0.04)
+    for i in range(-25, 26):
+        cube("Mat grid X", (i, 0, -0.071), (0.008, 50, 0.005), mats["grid"], bevel=0)
+        cube("Mat grid Y", (0, i, -0.071), (50, 0.008, 0.005), mats["grid"], bevel=0)
 
     uno = board("Arduino Uno - illustrative reconstruction", 5.3, 3.9, mats["uno"], mats)
-    chip(uno, (0.6, -0.45, 0.23), (2.1, 0.63), "ATmega328P", mats)
+    chip(uno, (0.6, -0.45, 0.23), (2.1, 0.63), "ATmega328P", mats, leads=14)
     chip(uno, (-1.38, 0.54, 0.22), (0.7, 0.48), "USB", mats)
     cube("USB type B shield", (-2.4, 0.8, 0.38), (1.05, 1.02, 0.63), mats["silver"], uno)
     cube("USB opening", (-2.94, 0.8, 0.38), (0.025, 0.74, 0.44), mats["dark"], uno)
     cube("DC jack", (-2.12, -1.2, 0.40), (0.84, 0.7, 0.65), mats["chip"], uno)
-    header(uno, 0.65, 1.55, 14, mats)
-    header(uno, 0.65, -1.55, 14, mats)
+    # Pin order follows Arduino A000066 full pinout (board USB end at left).
+    header(uno, -0.80, 1.55, 10, mats, ("SCL", "SDA", "AREF", "GND", "13", "12", "11", "10", "9", "8"))
+    header(uno, 1.49, 1.55, 8, mats, ("7", "6", "5", "4", "3", "2", "1", "0"))
+    power_names = ("NC", "IOREF", "RST", "3V3", "5V", "GND", "GND", "VIN")
+    analog_names = ("A0", "A1", "A2", "A3", "A4", "A5")
+    header(uno, -1.12, -1.55, len(power_names), mats, power_names)
+    header(uno, 1.45, -1.55, len(analog_names), mats, analog_names)
+    # Smaller metal / plastic details and PCB silk-screen.
+    for x, y in [(-1.4, -1.0), (-0.98, -1.0)]:
+        cylinder("Electrolytic capacitor", (x, y, 0.26), 0.17, 0.36, mats["silver"], uno)
+        cylinder("Capacitor top", (x, y, 0.445), 0.145, 0.025, mats["dark"], uno)
+    cube("Reset switch base", (-1.95, 1.43, 0.17), (0.27, 0.27, 0.18), mats["silver"], uno)
+    cylinder("Reset button", (-1.95, 1.43, 0.29), 0.085, 0.09, mats["red"], uno)
+    cube("Quartz resonator", (-0.62, 0.37, 0.13), (0.44, 0.18, 0.10), mats["silver"], uno)
+    for i in range(3):
+        for j in range(2):
+            cube("ICSP pin", (2.03+i*0.17, -0.05+j*0.17, 0.25), (0.065, 0.065, 0.35), mats["gold"], uno, 0.004)
     text("UNO label", "UNO", (0.1, 0.62, 0.085), 0.43, mats["ink"], uno)
     for i in range(18):
         cube("SMD passive", (-1.4 + (i % 6) * 0.34, -0.8 + (i // 6) * 0.33, 0.12),
              (0.18, 0.09, 0.07), mats["silver"], uno, 0.012)
-    led = cube("Power LED", (1.98, 0.8, 0.15), (0.14, 0.20, 0.12), mats["led"], uno)
+    cube("Power LED", (1.98, 0.8, 0.15), (0.14, 0.20, 0.12), mats["led"], uno)
 
     rtc = board("DS3231 - illustrative reconstruction", 3.6, 2.7, mats["rtc"], mats)
-    chip(rtc, (-0.75, 0.35, 0.23), (1.2, 0.62), "DS3231", mats)
-    header(rtc, -0.25, -1.03, 6, mats)
-    cylinder("Coin cell holder", (0.75, 0.35, 0.17), 0.87, 0.20, mats["chip"], rtc)
-    battery = cylinder("Coin cell", (0.75, 0.35, 0.32), 0.76, 0.18, mats["silver"], rtc)
+    chip(rtc, (-0.75, -0.20, 0.23), (1.2, 0.62), "DS3231", mats, leads=8)
+    # Generic four-pin breakout, not the exact layout of every DS3231 module.
+    header(rtc, 0.0, 1.03, 4, mats, ("VCC", "GND", "SDA", "SCL"))
+    cylinder("Coin cell holder base", (0.75, -0.20, 0.12), 0.83, 0.09, mats["chip"], rtc)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.78, minor_radius=0.045, location=(0.75, -0.20, 0.19))
+    holder = bpy.context.object
+    holder.name = "Coin cell retaining ring"
+    attach(holder, rtc, mats["chip"])
+    cylinder("Battery contact", (0.75, -0.20, 0.175), 0.20, 0.025, mats["silver"], rtc)
+    battery = cylinder("Coin cell", (0.75, -0.20, 0.27), 0.73, 0.16, mats["silver"], rtc)
     plus = text("Battery polarity", "+", (0, 0, 0.095), 0.42, mats["dark"], battery)
     plus.rotation_euler = (0, 0, 0)
-    for i in range(4):
-        text("RTC pin label", ("VCC", "GND", "SDA", "SCL")[i],
-             (-0.85 + i * 0.38, -0.72, 0.09), 0.13, mats["ink"], rtc)
-    trace = cable("Backup supply path", [(0.72, 0.35, 0.44), (0.18, 0.4, 0.5),
-                  (-0.45, 0.36, 0.40)], 0.035, mats["signal"], rtc)
+    for i in range(5):
+        cube("RTC passive", (-1.30+i*0.22, 0.49, 0.115), (0.12, 0.075, 0.06), mats["silver"], rtc, 0.008)
+    text("RTC PCB mark", "RTC", (-0.9, -0.92, 0.083), 0.19, mats["ink"], rtc)
+    trace = cable("Conceptual backup supply path", [(0.72, -0.20, 0.40), (0.16, -0.18, 0.46),
+                  (-0.45, -0.20, 0.40)], 0.025, mats["signal"], rtc)
     show(trace, 0, False)
-    show(trace, 20, True)
-    show(trace, 29, False)
+    show(trace, 27.5, True)
+    show(trace, 29.8, False)
+    show(trace, 39.4, True)
+    show(trace, 41, False)
 
-    movement(uno, [(0, (0, 0, 0.20), (0, 0, -12)), (5, (0, 0, 0.20), (0, 0, 0)),
-                   (11, (0, 0, 0.20), (0, 0, 0)), (14, (0, -9, 0.20), (0, 0, 0)),
-                   (28, (0, -9, 0.20), (0, 0, 0)), (31, (0, -2.25, 0.20), (0, 0, 0)),
-                   (45, (0, -2.25, 0.20), (0, 0, 0))])
-    movement(rtc, [(0, (0, 9, 0.20), (0, 0, 0)), (12, (0, 9, 0.20), (0, 0, 0)),
+    movement(uno, [(0, (0, 0, 0.20), (0, 0, 0)), (5, (0, 0, 0.20), (0, 0, 0)),
+                   (11, (0, 0, 0.20), (0, 0, 0)), (14, (0, 24, 0.20), (0, 0, 0)),
+                   (28, (0, 24, 0.20), (0, 0, 0)), (31, (0, 2.25, 0.20), (0, 0, 0)),
+                   (45, (0, 2.25, 0.20), (0, 0, 0))])
+    movement(rtc, [(0, (0, -24, 0.20), (0, 0, 0)), (12, (0, -24, 0.20), (0, 0, 0)),
                    (16, (0, 0, 0.20), (0, 0, 360)), (28, (0, 0, 0.20), (0, 0, 360)),
-                   (31, (0, 2.0, 0.20), (0, 0, 360)), (45, (0, 2.0, 0.20), (0, 0, 360))])
-    for sec, z in [(0, 0.32), (20, 0.32), (22, 1.65), (26, 1.65), (29, 0.32)]:
-        key(battery, "location", (0.75, 0.35, z), frame(sec))
-    # Power failure and restoration. LED off is visible on the model.
-    for sec, visible in [(0, True), (7.2, False), (9.5, True), (39, False), (41, True)]:
-        show(led, sec, visible)
+                   (31, (0, -2.0, 0.20), (0, 0, 360)), (45, (0, -2.0, 0.20), (0, 0, 360))])
+    for sec, z in [(0, 0.27), (20, 0.27), (22, 1.05), (25, 1.05), (27.5, 0.27)]:
+        key(battery, "location", (0.75, -0.20, z), frame(sec))
+    # Keep the physical LED in place; animate emission, not its visibility.
+    power_led = mats["led"].node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"]
+    for sec, emission in [(0, 3), (7.1, 3), (7.3, 0), (9.4, 0), (9.5, 3),
+                          (39, 3), (39.4, 0), (40.9, 0), (41, 3)]:
+        key(power_led, "default_value", emission, frame(sec))
 
     plug = empty("USB power plug")
     cube("USB plug housing", (0, 0, 0), (0.9, 0.75, 0.40), mats["black"], plug)
@@ -251,14 +279,17 @@ def build():
     movement(plug, [(0, (-3.85, 0.8, 0.58), (0, 0, 0)), (7, (-3.85, 0.8, 0.58), (0, 0, 0)),
                     (7.7, (-5.4, 0.8, 0.58), (0, 0, 0)), (9, (-5.4, 0.8, 0.58), (0, 0, 0)),
                     (9.5, (-3.85, 0.8, 0.58), (0, 0, 0)), (14, (-9, 0.8, 0.58), (0, 0, 0)),
-                    (37, (-9, -1.45, 0.58), (0, 0, 0)), (38.5, (-3.85, -1.45, 0.58), (0, 0, 0)),
-                    (39.4, (-5.4, -1.45, 0.58), (0, 0, 0)), (40.5, (-5.4, -1.45, 0.58), (0, 0, 0)),
-                    (41, (-3.85, -1.45, 0.58), (0, 0, 0))])
+                    (37, (-9, 3.05, 0.58), (0, 0, 0)), (38.5, (-3.85, 3.05, 0.58), (0, 0, 0)),
+                    (39.4, (-5.4, 3.05, 0.58), (0, 0, 0)), (40.5, (-5.4, 3.05, 0.58), (0, 0, 0)),
+                    (41, (-3.85, 3.05, 0.58), (0, 0, 0))])
     for i, name in enumerate(("VCC", "GND", "SDA", "SCL")):
-        x1 = -0.67 + i * 0.24
-        x2 = -0.85 + i * 0.24
-        points = [(x1, -0.70, 0.65), (x1 - 0.3, -0.1, 1.15 + i * 0.13),
-                  (x2 + 0.3, 0.5, 1.1 + i * 0.13), (x2, 0.97, 0.65)]
+        # 5V and GND on POWER, A4 and A5 on ANALOG IN.
+        # Coordinates are derived from the same header pitch and centres.
+        x1 = (-1.12 + 0.5 * 0.24, -1.12 + 1.5 * 0.24,
+              1.45 + 1.5 * 0.24, 1.45 + 2.5 * 0.24)[i]
+        x2 = (i - 1.5) * 0.24
+        points = [(x1, 0.70, 0.63), (x1, 0.23, 1.12 + i * 0.16),
+                  (x2, -0.50, 1.12 + i * 0.16), (x2, -0.97, 0.63)]
         wire = cable(name + " jumper", points, 0.048, mats[("red", "black", "green", "yellow")[i]])
         for sec, value in [(0, 0.0), (31 + i * 1.1, 0.0), (32 + i * 1.1, 1.0)]:
             key(wire.data, "bevel_factor_end", value, frame(sec))
@@ -292,10 +323,10 @@ def build():
     ]:
         key(camera, "location", loc, frame(sec))
         key(target, "location", focus, frame(sec))
-        key(camera.data, "lens", lens, frame(sec))
-    light("Softbox key", (3, -4, 10), 1700, 8, (1, 0.92, 0.82))
-    light("Cool fill", (-6, 2, 7), 1100, 6, (0.64, 0.82, 1))
-    light("Back rim", (2, 7, 6), 1500, 5, (0.85, 1, 0.9))
+        key(camera.data, "lens", lens * 0.81, frame(sec))
+    light("Softbox key", (3, -4, 10), 1300, 6, (1, 0.92, 0.82))
+    light("Cool fill", (-6, 2, 7), 650, 5, (0.64, 0.82, 1))
+    light("Back rim", (2, 7, 6), 1050, 4, (0.85, 1, 0.9))
     scene.frame_set(1)
     return scene
 

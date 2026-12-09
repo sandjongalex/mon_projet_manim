@@ -16,7 +16,7 @@ export const DS3231Workshop = () => {
   const opacity = interpolate(t - shot.start, [0, 0.3], [0, 1], { extrapolateRight: 'clamp' });
   const clock = t < 7.2 ? '14:32:' + String(10 + Math.floor(t)).padStart(2, '0')
     : t < 9.5 ? '--:--:--' : t < 12 ? '00:00:00'
-      : '14:32:' + String(10 + Math.floor(t)).padStart(2, '0');
+      : t >= 39.4 && t < 41 ? '--:--:--' : '14:32:' + String(10 + Math.floor(t)).padStart(2, '0');
   return (
     <AbsoluteFill style={{ background: '#10261c', color: '#fff', fontFamily: 'Arial, sans-serif' }}>
       <OffthreadVideo src={staticFile('pilot/workshop.mp4')} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -26,8 +26,8 @@ export const DS3231Workshop = () => {
         <div style={{ fontSize: 66, fontWeight: 900, marginTop: 22, lineHeight: 1.08 }}>{shot.title}</div>
       </div>
       <div style={{ position: 'absolute', bottom: 360, left: 80, width: 800, opacity, fontSize: 40, fontWeight: 700, lineHeight: 1.25 }}>
-        {shot.note}
-        {(t < 12 || (t >= 20 && t < 30) || (t >= 38 && t < 42)) && <div style={{ color: t >= 7.2 && t < 12 ? '#ff6b6b' : '#a7f3d0', fontFamily: 'monospace', fontSize: 78, marginTop: 16 }}>{clock}</div>}
+        {t >= 20 && t < 27.5 ? 'Vue éclatée : la pile de sauvegarde' : shot.note}
+        {(t < 12 || (t >= 27.5 && t < 30) || (t >= 38 && t < 42)) && <div style={{ color: t >= 7.2 && t < 12 ? '#ff6b6b' : '#a7f3d0', fontFamily: 'monospace', fontSize: 78, marginTop: 16 }}>{clock}</div>}
       </div>
     </AbsoluteFill>
   );
