@@ -12,7 +12,10 @@ interface ParityCase {
 }
 
 const cases: ParityCase[] = JSON.parse(
-  readFileSync(new URL('../../tests/fixtures/contracts/parity_cases.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../tests/fixtures/contracts/parity_cases.json', import.meta.url),
+    'utf8',
+  ),
 );
 const modes = ['silent', 'music_only', 'narrated'];
 const names = Object.keys(schemas) as ContractName[];
