@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alextech.example/contracts/1.0.0/qc_report.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "production_mode": {
+      "enum": [
+        "silent",
+        "music_only",
+        "narrated"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/qc_result"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "production_mode",
+    "status",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "silent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "video"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio_license"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "narration"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "speech_sync"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "music_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "video"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio_license"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "narration"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "speech_sync"
+                    },
+                    "status": {
+                      "enum": [
+                        "not_applicable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "narrated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "video"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "audio_license"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "narration"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "const": "speech_sync"
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "contains": {
+              "properties": {
+                "status": {
+                  "const": "fail"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "fail"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        }
+      }
+    }
+  ]
+}

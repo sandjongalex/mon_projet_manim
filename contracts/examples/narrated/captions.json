@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "narrated",
+  "educational_texts": [
+    {
+      "text_id": "text_1",
+      "content": "Mesure de tension",
+      "content_type": "plain",
+      "start_ms": 0,
+      "end_ms": 2000,
+      "animations": [
+        {
+          "type": "typewriter",
+          "duration_ms": 1000
+        }
+      ]
+    }
+  ],
+  "speech_captions": [
+    {
+      "caption_id": "caption_1",
+      "narration_track_id": "audio_1",
+      "content": "Mesure",
+      "start_ms": 0,
+      "end_ms": 500
+    }
+  ]
+}

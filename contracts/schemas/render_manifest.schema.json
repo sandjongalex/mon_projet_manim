@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alextech.example/contracts/1.0.0/render_manifest.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "production_mode": {
+      "enum": [
+        "silent",
+        "music_only",
+        "narrated"
+      ]
+    },
+    "composition_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "video": {
+      "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/format"
+    },
+    "timeline_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+    },
+    "total_duration_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400000
+    },
+    "frame_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10368000
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/event"
+      }
+    },
+    "audio_tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/track"
+      }
+    },
+    "output_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+    },
+    "media_manifest_path": {
+      "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/path"
+    },
+    "animation_manifest_path": {
+      "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/path"
+    },
+    "captions_path": {
+      "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/path"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "production_mode",
+    "composition_id",
+    "video",
+    "timeline_path",
+    "total_duration_ms",
+    "frame_count",
+    "events",
+    "output_path",
+    "media_manifest_path",
+    "animation_manifest_path",
+    "captions_path"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "silent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audio_tracks": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "music_only"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "audio_tracks"
+        ],
+        "properties": {
+          "audio_tracks": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "music",
+                    "sound_effect"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "narrated"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "audio_tracks"
+        ],
+        "properties": {
+          "audio_tracks": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "narration"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "silent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "events": {
+            "items": {
+              "properties": {
+                "event_type": {
+                  "not": {
+                    "enum": [
+                      "narration",
+                      "music",
+                      "sound_effect",
+                      "speech_caption"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "music_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "events": {
+            "items": {
+              "properties": {
+                "event_type": {
+                  "not": {
+                    "enum": [
+                      "narration",
+                      "speech_caption"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

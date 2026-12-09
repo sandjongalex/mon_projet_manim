@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "draft": "2020-12",
+  "contracts": {
+    "project": {
+      "schema": "schemas/project.schema.json",
+      "version": "1.0.0"
+    },
+    "script": {
+      "schema": "schemas/script.schema.json",
+      "version": "1.0.0"
+    },
+    "timeline": {
+      "schema": "schemas/timeline.schema.json",
+      "version": "1.0.0"
+    },
+    "captions": {
+      "schema": "schemas/captions.schema.json",
+      "version": "1.0.0"
+    },
+    "render_manifest": {
+      "schema": "schemas/render_manifest.schema.json",
+      "version": "1.0.0"
+    },
+    "qc_report": {
+      "schema": "schemas/qc_report.schema.json",
+      "version": "1.0.0"
+    },
+    "media_manifest": {
+      "schema": "schemas/media_manifest.schema.json",
+      "version": "1.0.0"
+    },
+    "animation_manifest": {
+      "schema": "schemas/animation_manifest.schema.json",
+      "version": "1.0.0"
+    }
+  },
+  "shared_schema": "schemas/common.schema.json"
+}

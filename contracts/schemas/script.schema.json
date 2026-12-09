@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alextech.example/contracts/1.0.0/script.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "production_mode": {
+      "enum": [
+        "silent",
+        "music_only",
+        "narrated"
+      ]
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/scene"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "production_mode",
+    "scenes"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "silent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scenes": {
+            "items": {
+              "properties": {
+                "duration_policy": {
+                  "not": {
+                    "const": "narration"
+                  }
+                },
+                "narration_segments": {
+                  "maxItems": 0
+                },
+                "events": {
+                  "items": {
+                    "properties": {
+                      "event_type": {
+                        "not": {
+                          "enum": [
+                            "narration",
+                            "music",
+                            "sound_effect",
+                            "speech_caption"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "audio_cues": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "music_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scenes": {
+            "items": {
+              "properties": {
+                "duration_policy": {
+                  "not": {
+                    "const": "narration"
+                  }
+                },
+                "narration_segments": {
+                  "maxItems": 0
+                },
+                "events": {
+                  "items": {
+                    "properties": {
+                      "event_type": {
+                        "not": {
+                          "enum": [
+                            "narration",
+                            "speech_caption"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

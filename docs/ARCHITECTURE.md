@@ -3,12 +3,13 @@
 ## Frontières
 - `engine/project_manager/` : Création, configuration, état, historique, orchestration et reprise.
 - `engine/script/` : Validation du scénario, scènes, narration, textes, instructions visuelles, recherche média et appels à l'action.
-- `engine/audio/` : Edge-TTS, segments, WordBoundary, normalisation et timeline globale.
+- `engine/audio/` : Edge-TTS, segments, WordBoundary, normalisation et durées audio facultatives (développement reporté).
 - `engine/media/` : Recherche, fournisseurs, téléchargement, licences, métadonnées, déduplication, prévisualisation et sélection manuelle.
 - `engine/animation/` : Orchestration Manim, composants, durées, transparence et validation.
-- `engine/captions/` : WordBoundary, segmentation, synchronisation, karaoké, SRT et VTT.
+- `engine/captions/` : Textes pédagogiques indépendants et sous-titres vocaux facultatifs (WordBoundary, segmentation, synchronisation, karaoké, SRT et VTT).
 - `engine/video/` : Manifeste de montage, audio, médias, animations, transitions, sous-titres et export MP4 via Remotion.
 - `engine/quality/` : Contrôle des fichiers, durées, codecs, résolution, FPS, alpha, synchronisation et rapport.
+- `engine/timeline/` (service cible, non implémenté) : résolution centrale des durées, scènes, événements et pistes facultatives; produit timeline.json sans dépendre de la narration.
 - engine/core/ : configuration, chemins, exceptions, journalisation, processus externes, validation et utilitaires partagés; aucune dépendance métier.
 - manim_engine/ : composants, templates, scènes et profils; logique graphique seulement.
 - remotion_engine/ : composants et compositions React/TypeScript; aucun accès arbitraire aux sources Python.
@@ -19,15 +20,18 @@ Le Project Manager orchestre les moteurs. Chaque moteur peut dépendre de core e
 ```mermaid
 flowchart TD
  PM[Project Manager] --> S[Script Engine]
- S --> A[Audio Engine]
+ S -. optionnel .-> A[Audio Engine]
  S --> M[Media Engine]
- A --> T[Timeline audio]
+ S --> T[Timeline Engine central]
+ A -. mesures facultatives .-> T
+ M --> T
  T --> C[Captions Engine]
  T --> N[Animation Engine]
  S --> N
  N --> MN[Manim]
  M --> V[Video Engine]
  T --> V
+ T --> Q
  C --> V
  MN --> V
  V --> R[Remotion]
@@ -35,7 +39,7 @@ flowchart TD
  Q --> O[Export validé ou rapport]
 ```
 
-Audio final comme référence temporelle; millisecondes dans les contrats et précision d'échantillons dans le traitement audio. Les scènes, animations et sous-titres s'alignent sur cette timeline. Média : vérifier licence, attribution et provenance avant utilisation; conserver les manifestes de provenance nécessaires à la reproductibilité dans des emplacements versionnables hors build.
+Le Timeline Engine est la référence temporelle unique (ADR 0006). Millisecondes entières, intervalles semi-ouverts; l'audio fournit éventuellement des durées mesurées et conserve sa précision d'échantillons. Les scènes, animations, textes, transitions, ressources et pistes facultatives s'alignent sur cette timeline. Silent par défaut; aucun fichier audio, appel Edge-TTS ou WordBoundary obligatoire. Média : vérifier licence, attribution et provenance avant utilisation; conserver les manifestes de provenance nécessaires à la reproductibilité dans des emplacements versionnables hors build.
 
 ## Structure cible d'un projet (non générée ici)
 ```text
@@ -48,7 +52,7 @@ projects/project-id/
     custom/
     downloaded/
   build/
-    audio/
+    audio/  # facultatif, absent en silent
       segments/
       narration.wav
     animations/
@@ -61,13 +65,13 @@ projects/project-id/
     state.json
   output/
     final.mp4
-    captions.srt
-    captions.vtt
+    captions.srt  # facultatif, sous-titres vocaux
+    captions.vtt  # facultatif, sous-titres vocaux
     credits.txt
 ```
 
 assets/downloaded/ est réservé aux médias téléchargés volumineux; les ressources sources autorisées et manifestes de provenance reproductibles peuvent être versionnés hors dossiers ignorés. Les sources ne sont jamais modifiées par le rendu. Les dossiers build/output sont reconstruisibles et ignorés.
 
 ## Validation et reprise
-Valider chaque contrat en entrée et sortie, vérifier les artefacts réels avant d'enregistrer une étape terminée, conserver état et historique, reprendre uniquement les étapes dont les entrées et sorties restent valides. Quality vérifie codecs, durée, résolution, FPS, transparence et synchronisation via les outils adaptés. Aucun schéma, moteur ou protocole de reprise n'est implémenté à P01.02.
+Valider chaque contrat en entrée et sortie, vérifier les artefacts réels avant d'enregistrer une étape terminée, conserver état et historique, reprendre uniquement les étapes dont les entrées et sorties restent valides. Quality vérifie codecs, durée, résolution, FPS, transparence et synchronisation via les outils adaptés. Les contrats initiaux 1.0.0 sont livrés en P02.01-R1. Les moteurs métier, le validateur réutilisable et le protocole de reprise restent à développer.
 Sur Windows, chemins relatifs, arguments de processus séparés, gestion des espaces. Prévisualisations 360 × 640 et rendu séquentiel recommandés sur le PC audité; cible finale 1080 × 1920/30.

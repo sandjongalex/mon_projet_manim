@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "narrated",
+  "title": "Demo",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "audio": {
+    "narration": true,
+    "music": false,
+    "sound_effects": false,
+    "voice": {
+      "provider": "edge-tts",
+      "voice_id": "fr-FR-DeniseNeural"
+    }
+  }
+}

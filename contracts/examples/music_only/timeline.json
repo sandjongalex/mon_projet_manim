@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "music_only",
+  "total_duration_ms": 3000,
+  "fps": 30,
+  "frame_count": 90,
+  "scenes": [
+    {
+      "scene_id": "scene_1",
+      "start_ms": 0,
+      "end_ms": 3000
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event_1",
+      "scene_id": "scene_1",
+      "event_type": "educational_text",
+      "start_ms": 0,
+      "end_ms": 2000,
+      "target_reference": "text_1"
+    },
+    {
+      "event_id": "event_2",
+      "scene_id": "scene_1",
+      "event_type": "animation",
+      "start_ms": 1000,
+      "end_ms": 3000,
+      "target_reference": "animation_1"
+    },
+    {
+      "event_id": "event_3",
+      "scene_id": "scene_1",
+      "event_type": "media",
+      "start_ms": 0,
+      "end_ms": 3000,
+      "target_reference": "image_1"
+    },
+    {
+      "event_id": "event_4",
+      "scene_id": "scene_1",
+      "event_type": "music",
+      "start_ms": 0,
+      "end_ms": 3000,
+      "target_reference": "audio_1"
+    },
+    {
+      "event_id": "event_6",
+      "event_type": "transition",
+      "target_reference": "transition_1",
+      "start_ms": 2500,
+      "end_ms": 3000,
+      "scene_id": "scene_1"
+    },
+    {
+      "event_id": "event_7",
+      "event_type": "visual_effect",
+      "target_reference": "effect_1",
+      "start_ms": 500,
+      "end_ms": 1000,
+      "scene_id": "scene_1"
+    }
+  ],
+  "audio_tracks": [
+    {
+      "track_id": "audio_1",
+      "kind": "music",
+      "path": "build/audio/tone.wav",
+      "start_ms": 0,
+      "end_ms": 3000,
+      "license_reference": "synthetic-fixture"
+    }
+  ]
+}

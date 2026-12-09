@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "narrated",
+  "status": "pass",
+  "checks": [
+    {
+      "check_id": "video",
+      "status": "pass",
+      "detail": "Synthetic example"
+    },
+    {
+      "check_id": "audio",
+      "status": "pass",
+      "detail": "Synthetic example"
+    },
+    {
+      "check_id": "narration",
+      "status": "pass",
+      "detail": "Synthetic example"
+    },
+    {
+      "check_id": "speech_sync",
+      "status": "pass",
+      "detail": "Synthetic example"
+    },
+    {
+      "check_id": "audio_license",
+      "status": "pass",
+      "detail": "Synthetic example"
+    }
+  ]
+}

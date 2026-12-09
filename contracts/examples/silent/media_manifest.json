@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "silent",
+  "assets": [
+    {
+      "asset_id": "image_1",
+      "path": "assets/custom/demo.png",
+      "kind": "image",
+      "source": "synthetic fixture",
+      "license_reference": "own-fixture",
+      "attribution": "ALEXTECH"
+    }
+  ]
+}

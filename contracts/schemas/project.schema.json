@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alextech.example/contracts/1.0.0/project.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "production_mode": {
+      "enum": [
+        "silent",
+        "music_only",
+        "narrated"
+      ],
+      "default": "silent"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "video": {
+      "$ref": "https://alextech.example/contracts/1.0.0/common.schema.json#/$defs/format"
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "narration": {
+          "type": "boolean"
+        },
+        "music": {
+          "type": "boolean"
+        },
+        "sound_effects": {
+          "type": "boolean"
+        },
+        "voice": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "voice_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "provider",
+            "voice_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "narration",
+        "music",
+        "sound_effects"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "production_mode",
+    "title",
+    "video",
+    "audio"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "silent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audio": {
+            "properties": {
+              "narration": {
+                "const": false
+              },
+              "music": {
+                "const": false
+              },
+              "sound_effects": {
+                "const": false
+              }
+            },
+            "not": {
+              "required": [
+                "voice"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "music_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audio": {
+            "properties": {
+              "narration": {
+                "const": false
+              }
+            },
+            "not": {
+              "required": [
+                "voice"
+              ]
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "music": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "sound_effects": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "production_mode": {
+            "const": "narrated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audio": {
+            "properties": {
+              "narration": {
+                "const": true
+              }
+            },
+            "required": [
+              "voice"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

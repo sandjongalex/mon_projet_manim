@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "silent",
+  "scenes": [
+    {
+      "scene_id": "scene_1",
+      "pedagogical_role": "explanation",
+      "duration_policy": "fixed",
+      "duration_ms": 3000,
+      "educational_texts": [
+        {
+          "text_id": "text_1",
+          "content": "Mesure de tension",
+          "content_type": "plain",
+          "start_ms": 0,
+          "end_ms": 2000,
+          "animations": [
+            {
+              "type": "typewriter",
+              "duration_ms": 1000
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "event_id": "event_1",
+          "event_type": "educational_text",
+          "start_ms": 0,
+          "end_ms": 2000,
+          "target_reference": "text_1"
+        },
+        {
+          "event_id": "event_2",
+          "event_type": "animation",
+          "start_ms": 1000,
+          "end_ms": 3000,
+          "target_reference": "animation_1"
+        },
+        {
+          "event_id": "event_3",
+          "event_type": "media",
+          "start_ms": 0,
+          "end_ms": 3000,
+          "target_reference": "image_1"
+        },
+        {
+          "event_id": "event_6",
+          "event_type": "transition",
+          "target_reference": "transition_1",
+          "start_ms": 2500,
+          "end_ms": 3000
+        },
+        {
+          "event_id": "event_7",
+          "event_type": "visual_effect",
+          "target_reference": "effect_1",
+          "start_ms": 500,
+          "end_ms": 1000
+        }
+      ],
+      "animation_requests": [
+        {
+          "animation_id": "animation_1",
+          "description": "Animer la mesure de tension"
+        }
+      ],
+      "media_requirements": [
+        {
+          "asset_id": "image_1",
+          "kind": "image",
+          "description": "Illustration synthetique"
+        }
+      ],
+      "transitions": [
+        {
+          "transition_id": "transition_1",
+          "kind": "fade",
+          "duration_ms": 500
+        }
+      ],
+      "visual_effects": [
+        {
+          "effect_id": "effect_1",
+          "kind": "highlight",
+          "description": "Mise en évidence du schéma"
+        }
+      ]
+    }
+  ]
+}

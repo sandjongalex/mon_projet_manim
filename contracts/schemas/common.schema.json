@@ -1,0 +1,993 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alextech.example/contracts/1.0.0/common.schema.json",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+    },
+    "mode": {
+      "enum": [
+        "silent",
+        "music_only",
+        "narrated"
+      ]
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7680
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7680
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ],
+      "additionalProperties": false
+    },
+    "word": {
+      "type": "object",
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        }
+      },
+      "required": [
+        "word",
+        "start_ms",
+        "end_ms"
+      ],
+      "additionalProperties": false
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "enum": [
+            "narration",
+            "music",
+            "sound_effect"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "license_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              }
+            },
+            "required": [
+              "word",
+              "start_ms",
+              "end_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scene_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "segment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        }
+      },
+      "required": [
+        "track_id",
+        "kind",
+        "path",
+        "start_ms",
+        "end_ms",
+        "license_reference"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "narration"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scene_id",
+              "segment_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "words"
+                  ]
+                },
+                {
+                  "required": [
+                    "segment_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scene_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "scene_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "event_type": {
+          "enum": [
+            "educational_text",
+            "speech_caption",
+            "animation",
+            "media",
+            "transition",
+            "visual_effect",
+            "narration",
+            "music",
+            "sound_effect"
+          ]
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "target_reference": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        }
+      },
+      "required": [
+        "event_id",
+        "scene_id",
+        "event_type",
+        "start_ms",
+        "end_ms",
+        "target_reference"
+      ],
+      "additionalProperties": false
+    },
+    "educational_text": {
+      "type": "object",
+      "properties": {
+        "text_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_type": {
+          "enum": [
+            "plain",
+            "numeric",
+            "formula",
+            "code"
+          ]
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "animations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "appear",
+                  "typewriter",
+                  "highlight",
+                  "position",
+                  "scale",
+                  "fade"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 2
+              },
+              "to": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "type",
+              "duration_ms"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "highlight"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "words"
+                  ],
+                  "properties": {
+                    "words": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "position",
+                        "scale",
+                        "fade"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "position"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "from": {
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "to": {
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "scale",
+                        "fade"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "from": {
+                      "minItems": 1,
+                      "maxItems": 1
+                    },
+                    "to": {
+                      "minItems": 1,
+                      "maxItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "fade"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "from": {
+                      "items": {
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "to": {
+                      "items": {
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "scale"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "from": {
+                      "items": {
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "to": {
+                      "items": {
+                        "exclusiveMinimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "text_id",
+        "content",
+        "content_type",
+        "start_ms",
+        "end_ms",
+        "animations"
+      ],
+      "additionalProperties": false
+    },
+    "speech_caption": {
+      "type": "object",
+      "properties": {
+        "caption_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "narration_track_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              }
+            },
+            "required": [
+              "word",
+              "start_ms",
+              "end_ms"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "caption_id",
+        "narration_track_id",
+        "content",
+        "start_ms",
+        "end_ms"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "pedagogical_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration_policy": {
+          "enum": [
+            "fixed",
+            "content",
+            "narration"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "padding_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "educational_texts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "content": {
+                "type": "string",
+                "minLength": 1
+              },
+              "content_type": {
+                "enum": [
+                  "plain",
+                  "numeric",
+                  "formula",
+                  "code"
+                ]
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              },
+              "animations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "appear",
+                        "typewriter",
+                        "highlight",
+                        "position",
+                        "scale",
+                        "fade"
+                      ]
+                    },
+                    "duration_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400000
+                    },
+                    "words": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "from": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 1,
+                      "maxItems": 2
+                    },
+                    "to": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 1,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "duration_ms"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text_id",
+              "content",
+              "content_type",
+              "start_ms",
+              "end_ms",
+              "animations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "event_type": {
+                "enum": [
+                  "educational_text",
+                  "speech_caption",
+                  "animation",
+                  "media",
+                  "transition",
+                  "visual_effect",
+                  "narration",
+                  "music",
+                  "sound_effect"
+                ]
+              },
+              "target_reference": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "start_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "end_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "target_reference",
+              "start_ms",
+              "end_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "narration_segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "segment_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "segment_id",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "media_requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "image",
+                  "video",
+                  "music",
+                  "sound_effect"
+                ]
+              }
+            },
+            "required": [
+              "asset_id",
+              "description",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "animation_requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "animation_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "animation_id",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "transition_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "cut",
+                  "fade",
+                  "slide",
+                  "crossfade"
+                ]
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000
+              }
+            },
+            "required": [
+              "transition_id",
+              "kind",
+              "duration_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "visual_effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "effect_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "highlight",
+                  "zoom",
+                  "pulse",
+                  "fade"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "effect_id",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "audio_cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "cue_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "asset_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "music",
+                  "sound_effect"
+                ]
+              }
+            },
+            "required": [
+              "cue_id",
+              "asset_id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "scene_id",
+        "pedagogical_role",
+        "duration_policy",
+        "educational_texts",
+        "events"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "duration_policy": {
+                "const": "fixed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "duration_ms"
+            ],
+            "not": {
+              "required": [
+                "padding_ms"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "duration_policy": {
+                "const": "narration"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "narration_segments"
+            ],
+            "properties": {
+              "narration_segments": {
+                "minItems": 1
+              }
+            },
+            "not": {
+              "required": [
+                "duration_ms"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "duration_policy": {
+                "const": "content"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "duration_ms"
+              ]
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "events": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "educational_texts": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scene_time": {
+      "type": "object",
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        }
+      },
+      "required": [
+        "scene_id",
+        "start_ms",
+        "end_ms"
+      ],
+      "additionalProperties": false
+    },
+    "qc_result": {
+      "type": "object",
+      "properties": {
+        "check_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "check_id",
+        "status",
+        "detail"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -3,13 +3,13 @@
 | Phase | Intitulé | Prompts | Dépendances principales |
 |---|---|---:|---|
 | 1 | Audit et préparation | 5 | Aucune |
-| 2 | Architecture centrale | 6 | 1 |
-| 3 | Audio Engine | 6 | 2 |
+| 2 | Architecture centrale et Timeline Engine | 6 | 1 |
+| 3 | Audio Engine (reporté après le pilote silent) | 6 | 2 |
 | 4 | Media Engine | 8 | 2 |
-| 5 | Animation Engine | 6 | 2, 3 |
-| 6 | Captions Engine | 4 | 2, 3 |
-| 7 | Video Engine | 7 | 2 à 6 |
-| 8 | Projet pilote DS3231 | 5 | 7 |
+| 5 | Animation Engine piloté par timeline | 6 | 2 (3 facultative, narrated) |
+| 6 | Textes pédagogiques et sous-titres facultatifs | 4 | 2 (3 facultative, narrated) |
+| 7 | Video Engine — trois modes | 7 | 2, 4, 5, 6 (3 facultative) |
+| 8 | Projet pilote DS3231 (silent par défaut) | 5 | 7 |
 | 9 | Tests et optimisation | 6 | 8 |
 | 10 | Industrialisation | 5 | 9 |
 
@@ -22,9 +22,9 @@
 - P01.05
 
 ### Architecture centrale
-- P02.01 — Définition formelle des contrats
-- P02.02
-- P02.03 — Gestion des variables d'environnement
+- P02.01 — Définition formelle des contrats intégrant R1 (timeline indépendante de la voix-off)
+- P02.02 — Validation Python et génération des types TypeScript
+- P02.03 — Configuration centrale, chemins sécurisés, journalisation et gestion des erreurs
 - P02.04
 - P02.05
 - P02.06
@@ -93,3 +93,6 @@
 - P10.05
 
 Les intitulés non fournis ne sont pas inventés. Respecter les prérequis du prompt officiel avant chaque étape.
+
+## Priorité R1
+L'ordre d'exécution des travaux audio P03.01–P03.06 est reporté après la première vidéo silencieuse DS3231, conformément à la décision utilisateur. Les 58 identifiants sont conservés. Les phases visuelles ne doivent pas dépendre de la voix-off en mode silent. Les dépendances non audio restent en vigueur; les éventuels prérequis audio des anciens prompts devront être adaptés au mode de production sans supprimer les fonctionnalités existantes. Les modes music_only et narrated restent représentables par les contrats.

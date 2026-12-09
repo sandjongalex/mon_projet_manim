@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "demo",
+  "production_mode": "silent",
+  "composition_id": "Demo",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "timeline_path": "build/timeline.json",
+  "total_duration_ms": 3000,
+  "frame_count": 90,
+  "events": [
+    {
+      "event_id": "event_1",
+      "scene_id": "scene_1",
+      "event_type": "educational_text",
+      "start_ms": 0,
+      "end_ms": 2000,
+      "target_reference": "text_1"
+    },
+    {
+      "event_id": "event_2",
+      "scene_id": "scene_1",
+      "event_type": "animation",
+      "start_ms": 1000,
+      "end_ms": 3000,
+      "target_reference": "animation_1"
+    },
+    {
+      "event_id": "event_3",
+      "scene_id": "scene_1",
+      "event_type": "media",
+      "start_ms": 0,
+      "end_ms": 3000,
+      "target_reference": "image_1"
+    },
+    {
+      "event_id": "event_6",
+      "event_type": "transition",
+      "target_reference": "transition_1",
+      "start_ms": 2500,
+      "end_ms": 3000,
+      "scene_id": "scene_1"
+    },
+    {
+      "event_id": "event_7",
+      "event_type": "visual_effect",
+      "target_reference": "effect_1",
+      "start_ms": 500,
+      "end_ms": 1000,
+      "scene_id": "scene_1"
+    }
+  ],
+  "output_path": "output/final.mp4",
+  "media_manifest_path": "build/media_manifest.json",
+  "animation_manifest_path": "build/animation_manifest.json",
+  "captions_path": "build/captions.json"
+}
