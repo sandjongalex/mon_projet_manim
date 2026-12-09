@@ -72,3 +72,6 @@ Sur ecc4ccc : Python 3.12.6, pytest 9.2.0 : 13/13 API (43,23 s), régression 66/
 
 ### P02.02 — lot TypeScript
 Recette locale 461e5fd confirmée : Ruff lint et format (56 fichiers), mypy (18 fichiers), tests 13/13 en 43,93 s. Génération TypeScript à partir des schémas, validateur Ajv 2020, exemples et tests ajoutés. Lockfile adapté à Ajv 8 en préservant Ajv 6 pour ESLint. Génération, npm ci, format, typage et parité restent à valider dans l'environnement cible. P02.02 IN_PROGRESS; aucun moteur métier.
+
+### P02.02 — correction de la recette TypeScript
+Sur e111ca8 : npm ci OK (374 packages, 0 vulnérabilité signalée), génération et vérification de 11 fichiers OK après régénération locale, tsc OK; Vitest 9/25, 16 échecs de compilation strictRequired; ESLint 2 erreurs URL; Prettier 3 fichiers. Correctif ciblé strictRequired=false (validation required intacte), import URL et formatage. Nouvelle recette nécessaire. Les fichiers générés canoniques doivent encore être synchronisés depuis la génération locale avant activation du contrôle de dérive dans CI.

@@ -8,7 +8,10 @@ const names = Object.keys(schemas) as ContractName[];
 
 function example(mode: string, name: ContractName): Record<string, unknown> {
   return JSON.parse(
-    readFileSync(new URL('../../contracts/examples/' + mode + '/' + name + '.json', import.meta.url), 'utf8'),
+    readFileSync(
+      new URL('../../contracts/examples/' + mode + '/' + name + '.json', import.meta.url),
+      'utf8',
+    ),
   );
 }
 

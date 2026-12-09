@@ -1,5 +1,5 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import { join } from 'node:path';
 import prettier from 'prettier';
 
@@ -14,7 +14,11 @@ for (const [name, entry] of Object.entries(registry.contracts)) {
 }
 
 const header = '// Generated from official JSON schemas. Do not edit.\n';
-const pascal = (s) => s.split('_').map((x) => x[0].toUpperCase() + x.slice(1)).join('');
+const pascal = (s) =>
+  s
+    .split('_')
+    .map((x) => x[0].toUpperCase() + x.slice(1))
+    .join('');
 const names = {
   project: 'ProjectConfig',
   script: 'ScriptDocument',
@@ -42,39 +46,57 @@ function typeOf(schema) {
   if (schema.type === 'boolean') return 'boolean';
   if (schema.type === 'array') return 'Array<' + typeOf(schema.items) + '>';
   if (schema.type === 'object') {
-    return '{' + Object.entries(schema.properties || {}).map(([key, value]) =>
-      JSON.stringify(key) + (schema.required?.includes(key) ? '' : '?') + ': ' +
-      typeOf(value) + ';'
-    ).join('\n') + '}';
+    const fields = Object.entries(schema.properties || {}).map(([key, value]) => {
+      const optional = schema.required?.includes(key) ? '' : '?';
+      return JSON.stringify(key) + optional + ': ' + typeOf(value) + ';';
+    });
+    return '{' + fields.join('\n') + '}';
   }
   throw new Error('Unsupported schema type: ' + JSON.stringify(schema));
 }
 
 const files = {};
-files['common.ts'] = header + Object.entries(common.$defs).map(([key, value]) =>
-  'export type ' + pascal(key) + ' = ' + typeOf(value) + ';\n'
-).join('\n');
+const definitions = Object.entries(common.$defs).map(
+  ([key, value]) => 'export type ' + pascal(key) + ' = ' + typeOf(value) + ';\n',
+);
+files['common.ts'] = header + definitions.join('\n');
 
 for (const [name, schema] of Object.entries(schemas)) {
   const body = typeOf(schema);
-  const refs = [...new Set([...JSON.stringify(schema).matchAll(/#\/\$defs\/([^"]+)/g)]
-    .map((match) => pascal(match[1])))]
-    .filter((ref) => new RegExp('\\b' + ref + '\\b').test(body)).sort();
+  const matches = [...JSON.stringify(schema).matchAll(/#\/\$defs\/([^"]+)/g)];
+  const refs = [...new Set(matches.map((match) => pascal(match[1])))]
+    .filter((ref) => new RegExp('\\b' + ref + '\\b').test(body))
+    .sort();
   const imports = refs.length ? "import type { " + refs.join(', ') + " } from './common';\n\n" : '';
-  files[name.replaceAll('_', '-') + '.ts'] = header + imports +
-    'export type ' + names[name] + ' = ' + body + ';\n';
+  files[name.replaceAll('_', '-') + '.ts'] =
+    header + imports + 'export type ' + names[name] + ' = ' + body + ';\n';
 }
-files['index.ts'] = header + "export * from './common';\n" +
-  Object.keys(schemas).map((name) => "export * from './" + name.replaceAll('_', '-') + "';\n").join('');
-files['schemas.ts'] = header + 'export const commonSchema = ' + JSON.stringify(common, null, 2) +
-  ';\n\nexport const schemas = ' + JSON.stringify(schemas, null, 2) +
+const exports = Object.keys(schemas).map(
+  (name) => "export * from './" + name.replaceAll('_', '-') + "';\n",
+);
+files['index.ts'] = header + "export * from './common';\n" + exports.join('');
+const versions = Object.fromEntries(
+  Object.entries(registry.contracts).map(([name, entry]) => [name, entry.version]),
+);
+files['schemas.ts'] =
+  header +
+  'export const commonSchema = ' +
+  JSON.stringify(common, null, 2) +
+  ';\n\nexport const schemas = ' +
+  JSON.stringify(schemas, null, 2) +
   ';\n\nexport const versions = ' +
-  JSON.stringify(Object.fromEntries(Object.entries(registry.contracts).map(([name, entry]) => [name, entry.version])), null, 2) + ';\n';
+  JSON.stringify(versions, null, 2) +
+  ';\n';
 
 const check = process.argv.includes('--check');
 const formatted = {};
 for (const [name, source] of Object.entries(files)) {
-  formatted[name] = await prettier.format(source, { parser: 'typescript', singleQuote: true, trailingComma: 'all', printWidth: 100 });
+  formatted[name] = await prettier.format(source, {
+    parser: 'typescript',
+    singleQuote: true,
+    trailingComma: 'all',
+    printWidth: 100,
+  });
 }
 if (!check) await mkdir(out, { recursive: true });
 for (const [name, source] of Object.entries(formatted)) {

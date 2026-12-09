@@ -16,6 +16,8 @@ const ajv = new Ajv2020({
   allErrors: true,
   strict: true,
   strictTypes: false,
+  // Conditional subschemas may require properties declared in a parent schema.
+  strictRequired: false,
   coerceTypes: false,
   removeAdditional: false,
   useDefaults: false,
@@ -23,6 +25,12 @@ const ajv = new Ajv2020({
 });
 ajv.addSchema(commonSchema);
 for (const schema of Object.values(schemas)) ajv.addSchema(schema);
+
+const codes: Record<string, string> = {
+  required: 'MISSING_REQUIRED_FIELD',
+  type: 'INVALID_FIELD_TYPE',
+  additionalProperties: 'UNKNOWN_PROPERTY',
+};
 
 export function validateContract(name: ContractName, document: unknown): ContractReport {
   const failure = (error_code: string, json_pointer: string, message: string): ContractReport => ({
@@ -42,7 +50,7 @@ export function validateContract(name: ContractName, document: unknown): Contrac
   return {
     is_valid: false,
     errors: (validator.errors || []).map((error) => ({
-      error_code: ({ required: 'MISSING_REQUIRED_FIELD', type: 'INVALID_FIELD_TYPE', additionalProperties: 'UNKNOWN_PROPERTY' } as Record<string, string>)[error.keyword] || 'SCHEMA_CONSTRAINT',
+      error_code: codes[error.keyword] || 'SCHEMA_CONSTRAINT',
       json_pointer: error.instancePath,
       message: 'Constraint failed: ' + error.keyword,
     })),
