@@ -7,7 +7,7 @@ Statuts : PENDING, IN_PROGRESS, WAITING_LOCAL_VALIDATION, VALIDATED, BLOCKED.
 | P01.02 | Initialisation du dépôt, architecture et AGENTS.md | P01.01 | VALIDATED |
 | P01.03 | Configuration Python et verrouillage | P01.02 | VALIDATED |
 | P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | VALIDATED |
-| P01.05 | Intégration continue et validation phase 1 | P01.04 | WAITING_LOCAL_VALIDATION |
+| P01.05 | Intégration continue et validation phase 1 | P01.04 | VALIDATED |
 
 ## P01.01 — preuve locale transmise le 7 décembre 2026
 Deux exécutions doctor.ps1 sur Windows 11 Pro x64, PowerShell 5.1 : syntaxe, Python 3.12.6 (.venv), pip 24.2, uv 0.11.21, Git 2.50.1, Node 26.14.0/npm 11.2.0, FFmpeg/FFprobe 9.1, Chrome et MiKTeX détectés. FFmpeg a généré H.264/AAC 160×240 et FFprobe les a confirmés. Test commande absente et chemin avec espaces réussis.
@@ -52,3 +52,6 @@ Tests et workflows initiaux, script Quick/Full, composition de test inter-moteur
 
 ## P01.05 — recette du 9 décembre 2026
 Windows local : Full PASS, 16 tests Python réussis, 1 réseau désélectionné, 46,49 s; Ruff lint et format (40 fichiers), mypy (9), TypeScript, ESLint, Prettier, Vitest 2/2 PASS. CrossEngineSmoke : assertions 360x640, 30 fps, 90 images, H264/AAC 48 kHz, durée 3 s ±0,15 s, décodage complet et pixels alpha PASS. SmokeTest séparé 5 s/150 images, 313224 octets, audio 5,013 s, alpha PASS. CI 48384058185 sur 785c96f : Linux PASS, Windows FAIL uniquement Prettier sur trois .mjs; 14 tests Python Windows PASS; deux rapports publiés (artefacts 16325047310, 16323752955). Correctif .gitattributes LF pour mjs/cjs, à vérifier par nouvelle CI; reports ignorés. Workflow manuel audiovisuel non exécuté. Réseau et vidéo alpha facultatifs non exécutés. Phase 2 bloquée en attente des preuves CI restantes.
+
+## Clôture technique P01.05 — 9 décembre 2026
+CI Windows et Ubuntu réussies sur 0124929 : https://github.com/sandjongalex/mon_projet_manim/actions/runs/48385357925 ; rapports 16324953343 et 16324363347 présents. Rendu distant réussi : https://github.com/sandjongalex/mon_projet_manim/actions/runs/48388534257 ; artefact audiovisual-smoke 16329855063 présent (44521 octets), contenu ZIP non inspecté. La recette Full locale 16/16 Python et 2/2 Vitest est documentée ci-dessus. Exécution manuelle ultérieure annulée sans invalider le succès. Réseau Edge-TTS et alpha vidéo facultatifs non exécutés. Réserves documentaires : inventaire détaillé T01–T45 et contrôle exhaustif des secrets non attestés. Validation technique acquise; P02.01-R1 autorisé conformément à la décision utilisateur, sans rendre l'audio obligatoire.
