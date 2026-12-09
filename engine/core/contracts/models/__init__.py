@@ -1,5 +1,6 @@
 """Models derived at import time from official JSON Schema definitions."""
 
+from types import GenericAlias
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, create_model, model_validator
@@ -38,7 +39,7 @@ def _annotation(schema: dict[str, Any]) -> Any:
     if kind == "boolean":
         return bool
     if kind == "array":
-        return list[_annotation(schema["items"])]
+        return GenericAlias(list, _annotation(schema["items"]))
     if kind == "object":
         return dict[str, Any]
     if "enum" in schema and all(isinstance(v, str) for v in schema["enum"]):
@@ -69,7 +70,13 @@ QualityControlReport = _model("qc_report", "QualityControlReport")
 MODELS = {
     model.contract_name: model
     for model in (
-        ProjectConfig, ScriptDocument, TimelineDocument, MediaManifest,
-        AnimationManifest, CaptionsDocument, RenderManifest, QualityControlReport,
+        ProjectConfig,
+        ScriptDocument,
+        TimelineDocument,
+        MediaManifest,
+        AnimationManifest,
+        CaptionsDocument,
+        RenderManifest,
+        QualityControlReport,
     )
 }

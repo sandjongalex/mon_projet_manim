@@ -38,8 +38,7 @@ def validate_contract(contract_name: str, document: dict[str, Any]) -> Validatio
     }
     for error in sorted(validator.iter_errors(document), key=lambda e: e.json_path):
         pointer = "".join(
-            "/" + str(part).replace("~", "~0").replace("/", "~1")
-            for part in error.absolute_path
+            "/" + str(part).replace("~", "~0").replace("/", "~1") for part in error.absolute_path
         )
         report.errors.append(
             Issue(

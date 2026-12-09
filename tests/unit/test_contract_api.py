@@ -24,7 +24,9 @@ def test_bundle(mode: str) -> None:
     assert not validate_project_bundle(docs).is_valid
 
 
-@pytest.mark.parametrize("raw", ['{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', '{"a":1e999}', "{"])
+@pytest.mark.parametrize(
+    "raw", ['{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', '{"a":1e999}', "{"]
+)
 def test_bad_json(tmp_path: Path, raw: str) -> None:
     path = tmp_path / "bad.json"
     path.write_text(raw, encoding="utf-8")

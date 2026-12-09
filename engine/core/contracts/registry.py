@@ -54,9 +54,7 @@ def get_schema(contract_name: str, schema_version: str) -> dict[str, Any]:
 
 
 def reference_registry() -> Registry[Any]:
-    schemas = [
-        get_schema(name, get_supported_versions(name)[0]) for name in list_contracts()
-    ]
+    schemas = [get_schema(name, get_supported_versions(name)[0]) for name in list_contracts()]
     schemas.append(_read_schema(_index()["shared_schema"]))
     ids = [schema["$id"] for schema in schemas]
     if len(ids) != len(set(ids)):

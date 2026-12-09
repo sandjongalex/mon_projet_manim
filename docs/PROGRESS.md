@@ -66,3 +66,6 @@ CI Windows/Linux réussie sur 8d0bad15833af3c5f5cf78025d4f3e674cf0890c : https:/
 
 ## P02.02 — lot Python intermédiaire
 Publication sur main pour permettre la recette utilisateur : registre, chargeur, validation structurelle, erreurs, utilitaires temporels, modèles Pydantic de premier niveau dérivés des schémas, sérialisation, validation croisée initiale et tests unitaires. Ce lot est IN_PROGRESS, non validé; tests P02.02, Ruff et mypy à exécuter. Génération et validation TypeScript, parité, modèles imbriqués et contrôles sémantiques complémentaires restent à livrer. Aucun changement de schéma, aucun moteur métier ni audio. P02.03 interdit avant clôture.
+
+### P02.02 — recette Windows du lot Python
+Sur ecc4ccc : Python 3.12.6, pytest 9.2.0 : 13/13 API (43,23 s), régression 66/66 (56,20 s), 3 désélectionnés, 1 avertissement audioop. Ruff lint PASS; format FAIL sur 5 fichiers; mypy FAIL sur annotation dynamique list. Correctifs appliqués selon le diff Ruff et GenericAlias explicite; nouvelle recette requise. TypeScript et parité non livrés. P02.02 IN_PROGRESS.

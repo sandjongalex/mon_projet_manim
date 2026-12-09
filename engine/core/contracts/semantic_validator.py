@@ -14,8 +14,14 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
         report.errors.append(Issue(code, name, "1.0.0", pointer, code))
 
     required = {
-        "project", "script", "timeline", "captions", "render_manifest",
-        "media_manifest", "animation_manifest", "qc_report",
+        "project",
+        "script",
+        "timeline",
+        "captions",
+        "render_manifest",
+        "media_manifest",
+        "animation_manifest",
+        "qc_report",
     }
     for name in sorted(required - documents.keys()):
         fail(name, "", "MISSING_CONTRACT")
@@ -77,7 +83,8 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
                 fail("script", f"/scenes/{i}", "DURATION_MISMATCH")
         if policy == "narration":
             voice = [
-                x for x in tracks.values()
+                x
+                for x in tracks.values()
                 if x["kind"] == "narration" and x["scene_id"] == scene["scene_id"]
             ]
             expected = {x["segment_id"] for x in script["narration_segments"]}
@@ -88,16 +95,20 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
         for j, event in enumerate(script["events"]):
             resolved = events.get(event["event_id"])
             expected_event = {
-                **event, "scene_id": scene["scene_id"],
-                "start_ms": event["start_ms"] + a, "end_ms": event["end_ms"] + a,
+                **event,
+                "scene_id": scene["scene_id"],
+                "start_ms": event["start_ms"] + a,
+                "end_ms": event["end_ms"] + a,
             }
             if resolved != expected_event:
                 fail("script", f"/scenes/{i}/events/{j}", "INVALID_REFERENCE")
     if cursor != total:
         fail("timeline", "/total_duration_ms", "DURATION_MISMATCH")
     targets = {
-        "educational_text": texts, "speech_caption": captions,
-        "animation": animations, "media": media,
+        "educational_text": texts,
+        "speech_caption": captions,
+        "animation": animations,
+        "media": media,
     }
     for kind in ("narration", "music", "sound_effect"):
         targets[kind] = {k: v for k, v in tracks.items() if v["kind"] == kind}
@@ -117,7 +128,8 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
         if kind in ("transition", "visual_effect"):
             script = scripts.get(event["scene_id"], {})
             field, key = (
-                ("transitions", "transition_id") if kind == "transition"
+                ("transitions", "transition_id")
+                if kind == "transition"
                 else ("visual_effects", "effect_id")
             )
             matching = [x for x in script.get(field, []) if x[key] == target]
@@ -126,7 +138,9 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
             elif kind == "transition" and matching[0]["duration_ms"] != b - a:
                 fail("timeline", pointer, "DURATION_MISMATCH")
     for flag, kind in (
-        ("narration", "narration"), ("music", "music"), ("sound_effects", "sound_effect")
+        ("narration", "narration"),
+        ("music", "music"),
+        ("sound_effects", "sound_effect"),
     ):
         if p["audio"][flag] != any(x["kind"] == kind for x in tracks.values()):
             fail("project", "/audio/" + flag, "INVALID_PRODUCTION_MODE")
@@ -147,8 +161,6 @@ def validate_project_bundle(documents: dict[str, dict[str, Any]]) -> ValidationR
         track = tracks.get(caption["narration_track_id"])
         if track is None or track["kind"] != "narration":
             fail("captions", f"/speech_captions/{i}", "INVALID_REFERENCE")
-        elif not (
-            track["start_ms"] <= caption["start_ms"] < caption["end_ms"] <= track["end_ms"]
-        ):
+        elif not (track["start_ms"] <= caption["start_ms"] < caption["end_ms"] <= track["end_ms"]):
             fail("captions", f"/speech_captions/{i}", "INVALID_TIME_RANGE")
     return report
