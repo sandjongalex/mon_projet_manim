@@ -49,20 +49,30 @@ try {
     if($py){$null=Probe python @('-m','pip','--version'); $null=Probe python @('-m','pip','list'); $null=Probe python @('-m','pip','check'); $null=Probe python @('-c','import sys; print(sys.executable); print(sys.prefix != sys.base_prefix)'); if($py -match 'Python (\d+)\.(\d+)' -and ([int]$Matches[1] -eq 3 -and [int]$Matches[2] -lt 11)){Report WARNING Python 'Below Manim 0.22.1 requirement'}}
     Report PASS 'Local .venv exists' (Test-Path (Join-Path $root '.venv'))
     $node=Probe node @('--version') -Required; $null=Probe npm.cmd @('--version') -Required
+    $tmp=Join-Path ([IO.Path]::GetTempPath()) ('Alex Tech Doctor '+[guid]::NewGuid()); [void](New-Item -ItemType Directory -Path $tmp)
     $jsRoot=Join-Path $root 'remotion_engine'
+    $jsonProbe=Join-Path $tmp 'inspect-package.cjs'
+    @'
+const fs = require('node:fs');
+const j = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (typeof j.version !== 'string') process.exit(1);
+if (process.argv[3] === 'package-lock.json' &&
+    (!Number.isInteger(j.lockfileVersion) || !j.packages || !j.packages[''])) process.exit(1);
+console.log(j.version);
+'@ | Set-Content -LiteralPath $jsonProbe -Encoding ASCII
     if($node -and $node -notmatch '^v(24|26)\.'){Report FAIL Node 'Unsupported major';$script:failed=$true}
     foreach($f in @('package.json','package-lock.json','node_modules/react/package.json','node_modules/typescript/package.json','node_modules/remotion/package.json','node_modules/@remotion/renderer/package.json')){
         $p=Join-Path $jsRoot $f
         if(-not (Test-Path -LiteralPath $p -PathType Leaf)){Report MISSING $f;$script:failed=$true;continue}
         if($node){
             # npm lockfiles contain an empty root key unsupported by Windows PowerShell 5.1 JSON conversion.
-            $version=Probe node @('-e','const j=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); if(typeof j.version!=="string") process.exit(1); if(process.argv[2]==="package-lock.json" && (!Number.isInteger(j.lockfileVersion)||!j.packages||!j.packages[""])) process.exit(1); console.log(j.version);', $p, $f) -Required -Quiet
+            $version=Probe node @($jsonProbe,$p,$f) -Required
             if($null -ne $version){Report PASS $f $version}
         }else{Report NOT_RUN $f 'Node unavailable'}
     }
     if($node -and (Test-Path (Join-Path $jsRoot 'node_modules'))){
         Push-Location $jsRoot
-        try { $null=Probe npm.cmd @('ls','remotion','@remotion/cli','@remotion/renderer','@remotion/bundler','@remotion/media') -Required }
+        try { $null=Probe npm.cmd @('ls','--json','--depth=0','remotion','@remotion/cli','@remotion/renderer','@remotion/bundler','@remotion/media') -Required }
         finally { Pop-Location }
     }
     foreach($base in @($env:ProgramFiles,${env:ProgramFiles(x86)},$env:LOCALAPPDATA)){if($base){foreach($rel in @('Google/Chrome/Application/chrome.exe','Microsoft/Edge/Application/msedge.exe')){if(Test-Path (Join-Path $base $rel)){Report PASS Browser $rel}}}}
@@ -70,7 +80,6 @@ try {
     Report NOT_RUN 'Remotion render' 'Run test.ps1 -JavaScript -Render explicitly; no browser download in doctor'
     $null=Probe latex @('--version')
     try {Add-Type -AssemblyName System.Drawing; $fonts=New-Object System.Drawing.Text.InstalledFontCollection; Report PASS Fonts (($fonts.Families | Select-Object -ExpandProperty Name) -join ', '); $fonts.Dispose()} catch {Report WARNING Fonts 'Enumeration unavailable'}
-    $tmp=Join-Path ([IO.Path]::GetTempPath()) ('Alex Tech Doctor '+[guid]::NewGuid()); [void](New-Item -ItemType Directory -Path $tmp)
     if($SelfTest){$null=Probe ('missing-doctor-'+[guid]::NewGuid()) @('--version'); if($script:failed){Report WARNING SelfTest 'Required check already failed'}; $p=Join-Path $tmp 'space test.txt'; Set-Content -LiteralPath $p -Value 'ok'; if((Get-Content -LiteralPath $p) -eq 'ok'){Report PASS 'Space path test'}else{Report FAIL 'Space path test';$script:failed=$true}}
     $ff=Probe ffmpeg @('-version'); $fp=Probe ffprobe @('-version')
     if($ff){foreach($a in @('-encoders','-decoders','-pix_fmts','-formats','-filters')){$v=Probe ffmpeg @('-hide_banner',$a) -Quiet; if($v){foreach($term in @('libx264','h264','aac','pcm_s16le','png','mov','webm','prores_ks','libvpx-vp9','yuva420p','yuva444p10le','loudnorm','aresample')){if($v -match [regex]::Escape($term)){Report PASS "Declared $a" $term}}}}
@@ -84,7 +93,15 @@ class DoctorScene(Scene):
 '@ | Set-Content -LiteralPath $scene -Encoding ASCII
         $null=Probe python @('-m','manim','-ql','--disable_caching','--media_dir',$tmp,$scene,'DoctorScene')
     }else{Report NOT_RUN 'Manim render'}
-    $edge=Probe python @('-c','import edge_tts, importlib.metadata as m; print(m.version("edge-tts")); print(callable(edge_tts.Communicate.stream))'); if($edge -and $TestVoice){$voice=Join-Path $tmp 'voice.py'; @'
+    $edgeProbe=Join-Path $tmp 'inspect-edge.py'
+    @'
+import edge_tts
+from importlib.metadata import version
+assert callable(edge_tts.Communicate.stream)
+print(version('edge-tts'))
+'@ | Set-Content -LiteralPath $edgeProbe -Encoding ASCII
+    $edge=Probe python @($edgeProbe) -Required
+    if($edge -and $TestVoice){$voice=Join-Path $tmp 'voice.py'; @'
 import asyncio, sys, edge_tts
 async def main():
     words=0
@@ -99,6 +116,6 @@ asyncio.run(asyncio.wait_for(main(), timeout=30))
         $null=Probe python @($voice,(Join-Path $tmp 'voice.mp3'))
     }else{Report NOT_RUN 'Edge-TTS voice / WordBoundary' 'Use -TestVoice only if service terms permit'}
     }else{Report NOT_RUN 'Python application tests'}
-    if($script:failed){exit 1}; exit 0
+    if($script:failed){Report FAIL 'Doctor summary';exit 1}; Report PASS 'Doctor summary'; exit 0
 } catch {Report FAIL 'Internal audit error' (Safe $_.Exception.Message); exit 2}
 finally {if($tmp -and (Test-Path -LiteralPath $tmp)){Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue}}
