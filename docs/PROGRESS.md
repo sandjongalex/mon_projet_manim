@@ -6,8 +6,8 @@ Statuts : PENDING, IN_PROGRESS, WAITING_LOCAL_VALIDATION, VALIDATED, BLOCKED.
 | P01.01 | Audit environnement | Aucun | VALIDATED |
 | P01.02 | Initialisation du dépôt, architecture et AGENTS.md | P01.01 | VALIDATED |
 | P01.03 | Configuration Python et verrouillage | P01.02 | VALIDATED |
-| P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | WAITING_LOCAL_VALIDATION |
-| P01.05 | Intégration continue et validation phase 1 | P01.04 | BLOCKED |
+| P01.04 | Node.js, React, TypeScript et Remotion | P01.03 | VALIDATED |
+| P01.05 | Intégration continue et validation phase 1 | P01.04 | PENDING |
 
 ## P01.01 — preuve locale transmise le 7 décembre 2026
 Deux exécutions doctor.ps1 sur Windows 11 Pro x64, PowerShell 5.1 : syntaxe, Python 3.12.6 (.venv), pip 24.2, uv 0.11.21, Git 2.50.1, Node 26.14.0/npm 11.2.0, FFmpeg/FFprobe 9.1, Chrome et MiKTeX détectés. FFmpeg a généré H.264/AAC 160×240 et FFprobe les a confirmés. Test commande absente et chemin avec espaces réussis.
@@ -42,3 +42,7 @@ Bootstrap Node exécuté deux fois avec succès sur 4.0.549, hash du package-loc
 Recette des scripts communs : syntaxe PowerShell 5.1 des quatre scripts PASS; test.ps1 -JavaScript PASS (typecheck, lint, format, Vitest 2/2). Doctor interrompu lors de la lecture du package-lock.json : clé racine vide confirmée dans le verrou npm v3, incompatible avec ConvertFrom-Json sous PowerShell 5.1. Correctif : lecture JSON via Node et contrôle de la structure minimale du verrou. Nouveau doctor à valider localement. Espace disque libre 6,24 Gio; RAM libre environ 1,57 Gio au moment du diagnostic.
 
 Doctor 7cdf91e : lecture Node -e et import Edge-TTS python -c échouent sur PowerShell 5.1 (guillemets natifs); npm ls, Manim et FFmpeg/FFprobe réussissent, y compris médias temporaires avec espaces. Remplacement des expressions par fichiers temporaires .cjs/.py, diagnostic Edge-TTS obligatoire, sortie npm JSON et résumé explicite. Nouvelle validation Windows nécessaire. Aucun changement de dépendance.
+
+## Clôture technique P01.04 — 9 décembre 2026
+Preuves locales utilisateur : npm ci final, typecheck, lint, format et Vitest 2/2 PASS; audit npm 0; bootstrap Node répété, hash du verrou identique; régression Python 10 PASS, 2 désélectionnés, Ruff et mypy PASS. Syntaxe des quatre scripts PASS; test.ps1 -JavaScript PASS; doctor corrigé : code de sortie 0 communiqué (journal complet final non fourni); bootstrap.ps1 -Mode Full : trois confirmations PASS. Studio : lecture de l'animation et son confirmée par utilisateur. Jonction Windows temporaire avec espaces : test.ps1 -JavaScript -Render PASS, exit 0, 360x640, 30 fps, 150 images, H.264/AAC 48 kHz stéréo, vidéo 5 s/audio 5,013 s, PNG alpha PASS, 313224 octets. Vitest et chemin de sortie résolus vers la racine réelle : test d'accès par jonction réussi, installation physique sous chemin avec espaces non démontrée. Manim et FFmpeg ont réellement rendu dans des dossiers temporaires avec espaces. Full HD déjà validé. Aucun moteur métier ajouté.
+Licence Remotion v4.0.549 consultée le 09/12/2026 : https://github.com/remotion-dev/remotion/blob/v4.0.549/LICENSE.md ; gratuit pour particulier ou entreprise admissible jusqu'à 3 employés, y compris création commerciale de vidéos; effectif/éligibilité ALEXTECH à confirmer avant usage commercial; ne pas redistribuer une dérivée de Remotion en violation de la licence. Voix Edge-TTS commerciale à vérifier séparément. Alpha vidéo exploratoire reporté; ESLint 9 obsolète; ressources limitées. Node 24 et Linux non testés. Les exclusions Git et absence de secrets doivent être revérifiées en P01.05; état Git local final non attesté, fichiers non suivis précédemment signalés. Statut technique VALIDATED avec réserves explicites, P01.05 peut commencer (PENDING).

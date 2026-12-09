@@ -22,7 +22,7 @@ Python orchestre les huit moteurs; Manim Community réalise les animations, Edge
 - tests/, scripts/, docs/, .github/workflows/ : tests, outils, documentation, futures automatisations.
 
 ## Développement
-Windows x64, Git, PowerShell, Python 3.12, uv, Node.js/npm, FFmpeg/FFprobe. Validation locale : Python 3.12.6, FFmpeg/FFprobe 9.1, Manim 0.22.1 et Edge-TTS 7.4.2 (import seulement). Node 26.14.0/npm 12.2.3 et Remotion 4.0.549 : rendus synthétiques 360 × 640 et 1080 × 1920 validés. Recette finale P01.04 en attente. RAM et disque limités. Voir docs/PROGRESS.md.
+Windows x64, Git, PowerShell, Python 3.12, uv, Node.js/npm, FFmpeg/FFprobe. Validation locale : Python 3.12.6, FFmpeg/FFprobe 9.1, Manim 0.22.1 et Edge-TTS 7.4.2 (import seulement). Node 26.14.0/npm 12.2.3 et Remotion 4.0.549 : rendus synthétiques 360 × 640 et 1080 × 1920 validés. P01.04 validée techniquement avec réserves documentées; P01.05 à réaliser. RAM et disque limités. Voir docs/PROGRESS.md.
 Aucun moteur ni CLI métier opérationnel. Les dépendances Python sont verrouillées dans uv.lock. Suivre [PYTHON_SETUP](docs/PYTHON_SETUP.md) pour préparer .venv et lancer les tests. Les dépendances JavaScript sont verrouillées dans remotion_engine/package-lock.json. Voir [REMOTION_SETUP](docs/REMOTION_SETUP.md) pour npm ci, les tests et les rendus. Synchroniser selon [DEVELOPMENT](docs/DEVELOPMENT.md).
 
 ## Documentation
