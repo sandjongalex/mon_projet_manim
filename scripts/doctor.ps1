@@ -52,7 +52,14 @@ try {
     $jsRoot=Join-Path $root 'remotion_engine'
     if($node -and $node -notmatch '^v(24|26)\.'){Report FAIL Node 'Unsupported major';$script:failed=$true}
     foreach($f in @('package.json','package-lock.json','node_modules/react/package.json','node_modules/typescript/package.json','node_modules/remotion/package.json','node_modules/@remotion/renderer/package.json')){
-        $p=Join-Path $jsRoot $f; if(Test-Path -LiteralPath $p){$j=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; Report PASS $f $j.version}else{Report MISSING $f;$script:failed=$true}}
+        $p=Join-Path $jsRoot $f
+        if(-not (Test-Path -LiteralPath $p -PathType Leaf)){Report MISSING $f;$script:failed=$true;continue}
+        if($node){
+            # npm lockfiles contain an empty root key unsupported by Windows PowerShell 5.1 JSON conversion.
+            $version=Probe node @('-e','const j=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); if(typeof j.version!=="string") process.exit(1); if(process.argv[2]==="package-lock.json" && (!Number.isInteger(j.lockfileVersion)||!j.packages||!j.packages[""])) process.exit(1); console.log(j.version);', $p, $f) -Required -Quiet
+            if($null -ne $version){Report PASS $f $version}
+        }else{Report NOT_RUN $f 'Node unavailable'}
+    }
     if($node -and (Test-Path (Join-Path $jsRoot 'node_modules'))){
         Push-Location $jsRoot
         try { $null=Probe npm.cmd @('ls','remotion','@remotion/cli','@remotion/renderer','@remotion/bundler','@remotion/media') -Required }
