@@ -6,18 +6,17 @@ from manim import (
     DOWN,
     Dot,
     FadeIn,
+    GREEN,
+    GREY_B,
     ImageMobject,
     Line,
+    MoveAlongPath,
+    RED,
     RoundedRectangle,
     Scene,
     Text,
     VGroup,
-    WHITE,
     YELLOW,
-    RED,
-    GREEN,
-    GREY_B,
-    MoveAlongPath,
 )
 
 
