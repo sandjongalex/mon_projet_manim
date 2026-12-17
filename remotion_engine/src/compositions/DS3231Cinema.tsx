@@ -39,7 +39,7 @@ function KineticHeadline({ value, progress }: { value: string; progress: number 
   let wordIndex = 0;
   return (
     <div style={{ fontSize: 72, fontWeight: 900, lineHeight: 1.06, textShadow: '0 5px 30px #000', display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {value.split('\\n').map((line, lineIndex) => (
+      {value.split('\n').map((line, lineIndex) => (
         <div key={lineIndex} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 18, rowGap: 2 }}>
           {line.split(' ').map((word) => {
             const index = wordIndex++;
