@@ -24,7 +24,7 @@ export const Root = () => (
       fps={30}
       width={1080}
       height={1920}
-      defaultProps={{ arduinoPhoto: '', rtcPhoto: '' }}
+      defaultProps={{ arduinoPhoto: 'pilot/arduino.jpg', rtcPhoto: 'pilot/ds3231.jpg' }}
     />
     <Composition
       id="DS3231-Pilot"
