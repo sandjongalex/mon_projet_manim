@@ -49,10 +49,10 @@ class DS3231Wiring(Scene):
         arduino.move_to(arduino_card.get_center())
         rtc.move_to(rtc_card.get_center())
 
-        arduino_name = Text("ARDUINO UNO", font_size=25, color="#45e4ff").next_to(
+        arduino_name = Text("ARDUINO UNO", font_size=25, color="#45e4ff", font="DejaVu Sans").next_to(
             arduino_card, DOWN, buff=0.16
         )
-        rtc_name = Text("MODULE RTC DS3231", font_size=25, color="#79ffc1").next_to(
+        rtc_name = Text("MODULE RTC DS3231", font_size=19, color="#79ffc1", font="DejaVu Sans").next_to(
             rtc_card, DOWN, buff=0.16
         )
         photos = Group(arduino_card, rtc_card, arduino, rtc, arduino_name, rtc_name)
@@ -69,8 +69,8 @@ class DS3231Wiring(Scene):
         labels = VGroup()
         for index, (source, target, color) in enumerate(rows):
             y = 0.25 - index * 0.78
-            left = Text(source, font_size=25, color=color).move_to([-3.1, y, 0])
-            right = Text(target, font_size=25, color=color).move_to([3.1, y, 0])
+            left = Text(source, font_size=25, color=color, font="DejaVu Sans").move_to([-3.1, y, 0])
+            right = Text(target, font_size=25, color=color, font="DejaVu Sans").move_to([3.1, y, 0])
             path = Line([-1.95, y, 0], [1.95, y, 0], color=color, stroke_width=5)
             path.set_opacity(0.88)
             dot = Dot(radius=0.075, color=color).move_to(path.get_start())
