@@ -619,6 +619,18 @@ export function DS3231Cinema({
           </g>
         )}
       </svg>
+      <Sequence from={900} durationInFrames={240}>
+        <OffthreadVideo
+          src={staticFile('manim/ds3231-wiring.mp4')}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+          }}
+        />
+      </Sequence>
       <div
         style={{
           position: 'absolute',
