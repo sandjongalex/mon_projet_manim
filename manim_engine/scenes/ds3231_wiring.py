@@ -3,6 +3,7 @@ from pathlib import Path
 from manim import (
     AnimationGroup,
     Create,
+    DOWN,
     Dot,
     FadeIn,
     ImageMobject,
