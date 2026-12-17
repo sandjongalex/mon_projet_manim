@@ -7,6 +7,7 @@ from manim import (
     Dot,
     FadeIn,
     GREEN,
+    Group,
     GREY_B,
     ImageMobject,
     Line,
@@ -54,7 +55,7 @@ class DS3231Wiring(Scene):
         rtc_name = Text("MODULE RTC DS3231", font_size=25, color="#79ffc1").next_to(
             rtc_card, DOWN, buff=0.16
         )
-        photos = VGroup(arduino_card, rtc_card, arduino, rtc, arduino_name, rtc_name)
+        photos = Group(arduino_card, rtc_card, arduino, rtc, arduino_name, rtc_name)
         self.play(FadeIn(photos, shift=0.18 * 0.5 * DOWN), run_time=0.8)
 
         rows = [
