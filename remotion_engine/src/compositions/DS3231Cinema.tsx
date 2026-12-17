@@ -1,6 +1,6 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 
-type Props = { arduinoPhoto: string; rtcPhoto: string };
+type Props = { arduinoPhoto: string; rtcPhoto: string; batteryPhoto: string; wiringPhoto: string; jumperPhoto: string };
 const C = { cyan: '#45e4ff', green: '#79ffc1', red: '#ff5269', amber: '#ffd166' };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => { const x = clamp(v); return x*x*(3-2*x); };
@@ -35,7 +35,29 @@ function Clock({x,y,value,opacity=1,color=C.green,scale=1}:{x:number;y:number;va
   return <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}><text y="-58" textAnchor="middle" fill="#8ca8b9" fontSize="25" letterSpacing="5">HEURE SYSTÈME</text><text y="12" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="83" fill={color} filter="url(#softGlow)">{value}</text><path d="M -225 38 H 225" stroke={color} strokeWidth="2" opacity=".6"/></g>;
 }
 
-export function DS3231Cinema({arduinoPhoto,rtcPhoto}:Props) {
+function KineticHeadline({ value, progress }: { value: string; progress: number }) {
+  let wordIndex = 0;
+  return (
+    <div style={{ fontSize: 72, fontWeight: 900, lineHeight: 1.06, textShadow: '0 5px 30px #000', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {value.split('\\n').map((line, lineIndex) => (
+        <div key={lineIndex} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 18, rowGap: 2 }}>
+          {line.split(' ').map((word) => {
+            const index = wordIndex++;
+            const p = smooth((progress - index * 0.075) / 0.62);
+            return (
+              <span key={index} style={{ display: 'inline-block', opacity: p, transform: 'perspective(700px) translate3d(0,' + ((1-p)*54) + 'px,0) rotateX(' + ((1-p)*-24) + 'deg) scale(' + (0.94+p*0.06) + ')', transformOrigin: '50% 100%', filter: 'blur(' + ((1-p)*5) + 'px)' }}>
+                {word}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+      <div style={{ width: (smooth(progress/0.72)*230) + 'px', height: 5, marginTop: 18, borderRadius: 9, background: C.cyan, boxShadow: '0 0 22px ' + C.cyan }} />
+    </div>
+  );
+}
+
+export function DS3231Cinema({arduinoPhoto,rtcPhoto,batteryPhoto,wiringPhoto,jumperPhoto}:Props) {
   const t=useCurrentFrame()/30;
   const scene=t<5?0:t<12?1:t<20?2:t<30?3:t<38?4:t<42?5:6;
   const starts=[0,5,12,20,30,38,42];
@@ -49,6 +71,7 @@ export function DS3231Cinema({arduinoPhoto,rtcPhoto}:Props) {
   const rtcX=mix(475,658,split),rtcY=mix(935,1110,split);
   const clock=`14:32:${String(10+Math.floor(t)).padStart(2,'0')}`;
   const flash=Math.max(0,1-Math.abs(t-7.25)*7);
+  const rtcVisual=t>=20&&t<30?batteryPhoto:t>=30&&t<38?wiringPhoto:rtcPhoto;
   return <AbsoluteFill style={{background:'#070e1c',fontFamily:'Arial, sans-serif',color:'#eef8ff',overflow:'hidden'}}>
     <svg viewBox="0 0 1080 1920" width="1080" height="1920">
       <defs>
@@ -70,11 +93,12 @@ export function DS3231Cinema({arduinoPhoto,rtcPhoto}:Props) {
           <Board x={boardX} y={boardY} scale={mix(1.28,.68,split)} angle={mix(-9+3*Math.sin(t),-6,split)} active={t<12?power:1} t={t} photo={arduinoPhoto}/>
         </g>
         <g opacity={intro}>
-          <Board rtc x={rtcX} y={rtcY} scale={mix(1.75,.78,split)} angle={mix(7+3*Math.sin(t*.6),-6,split)} active={1} t={t} photo={rtcPhoto}/>
+          <Board rtc x={rtcX} y={rtcY} scale={mix(1.75,.78,split)} angle={mix(7+3*Math.sin(t*.6),-6,split)} active={1} t={t} photo={rtcVisual}/>
         </g>
         {t<12&&<g opacity={power}><Trace d="M 475 675 V 600 H 200" color={C.cyan} on={1} t={t}/></g>}
         {t<12&&<Clock x={475} y={1260} value={t<7.2?clock:t<9.3?'--:--:--':'00:00:00'} color={t<7.2?C.green:C.red} opacity={1}/>}
         {t>=20&&t<30&&<g><circle cx="640" cy="925" r={100+20*Math.sin(t*3)} stroke={C.green} strokeWidth="3" fill="none" opacity=".45"/><Trace d="M 650 945 Q 590 810 340 900" color={C.green} on={.9} t={t}/><Clock x={475} y={1300} value={clock}/><text x="475" y="1370" fill={C.green} textAnchor="middle" fontSize="30">ALIMENTATION DE SECOURS ACTIVE</text></g>}
+        {t>=30&&t<38&&<foreignObject x="650" y="1080" width="250" height="165" opacity={ramp(t,31,31.5)}><Img src={staticFile(jumperPhoto)} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:18,border:'2px solid #45e4ff',filter:'drop-shadow(0 12px 24px #000b)'}}/></foreignObject>}
         {t>=30&&t<38&&['5V → VCC','GND → GND','A4 → SDA','A5 → SCL'].map((label,i)=>{const color=[C.red,'#dce8ef',C.green,C.amber][i];const p=ramp(t,30.6+i*.85,31.4+i*.85);const d=`M ${220+i*55} 925 C ${220+i*55} ${1010+i*14}, ${570+i*55} ${940-i*18}, ${570+i*55} 1020`;return <g key={label} opacity={p}><path d={d} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" pathLength="1" strokeDasharray={`${p} 1`}/><Trace d={d} color={color} on={p*.8} t={t} delay={i*30}/><text x={185+i%2*350} y={1370+Math.floor(i/2)*55} fill={color} fontSize="34" fontWeight="bold">{label}</text></g>})}
         {t>=38&&<Clock x={475} y={1370} value={clock} color={C.green}/>}
       </g>
@@ -83,9 +107,9 @@ export function DS3231Cinema({arduinoPhoto,rtcPhoto}:Props) {
     </svg>
     <div style={{position:'absolute',left:78,top:235,width:800,opacity:enter,transform:`translateY(${(1-enter)*30}px)`}}>
       <div style={{fontSize:27,color:C.cyan,letterSpacing:4,fontWeight:800,marginBottom:34}}>ALEXTECH / ÉLECTRONIQUE</div>
-      <div style={{fontSize:72,fontWeight:900,lineHeight:1.06,whiteSpace:'pre-line',textShadow:'0 5px 30px #000'}}>{titles[scene]}</div>
+      <KineticHeadline value={titles[scene]} progress={enter} />
     </div>
-    <div style={{position:'absolute',left:78,top:1495,width:790,fontSize:38,lineHeight:1.25,fontWeight:600,color:'#d0e1ec',opacity:enter}}>{subs[scene]}</div>
+    <div style={{position:'absolute',left:78,top:1515,width:790,fontSize:38,lineHeight:1.25,fontWeight:600,color:'#d0e1ec',opacity:enter,transform:'translate3d(0,'+((1-enter)*24)+'px,0)',filter:'blur('+((1-enter)*4)+'px)'}}>{subs[scene]}</div>
     <div style={{position:'absolute',left:78,top:1645,width:790,height:4,background:'#263a4c'}}><div style={{width:`${t/45*100}%`,height:4,background:C.cyan}}/></div>
   </AbsoluteFill>;
 }
