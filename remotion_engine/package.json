@@ -19,7 +19,8 @@
     "format": "prettier --write src scripts tests \"*.ts\" \"*.mjs\" \"*.json\"",
     "generate:types": "node scripts/generate-types.mjs",
     "check:types": "node scripts/generate-types.mjs --check",
-    "test:contracts": "vitest run tests/contracts.test.ts tests/contract-parity.test.ts"
+    "test:contracts": "vitest run tests/contracts.test.ts tests/contract-parity.test.ts",
+    "assets:pilot": "node scripts/download-pilot-assets.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",
