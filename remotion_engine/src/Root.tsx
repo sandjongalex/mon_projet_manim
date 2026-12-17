@@ -1,3 +1,4 @@
+// Central registry for Remotion compositions used by Studio and render workflows.
 import { Composition } from 'remotion';
 import { DS3231Workshop } from './compositions/DS3231Workshop';
 import { DS3231Cinema } from './compositions/DS3231Cinema';
