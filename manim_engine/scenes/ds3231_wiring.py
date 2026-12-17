@@ -20,7 +20,6 @@ from manim import (
     VGroup,
 )
 
-
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "remotion_engine" / "public" / "pilot"
 
