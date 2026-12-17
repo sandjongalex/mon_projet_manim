@@ -79,7 +79,7 @@ export function DS3231Cinema({arduinoPhoto,rtcPhoto}:Props) {
         {t>=38&&<Clock x={475} y={1370} value={clock} color={C.green}/>}
       </g>
       <rect width="1080" height="1920" fill={C.red} opacity={flash*.16}/>
-      {t>=42&&<g opacity={ramp(t,42,42.4)}><circle cx="475" cy="995" r="310" fill="none" stroke={C.cyan} strokeWidth="2" opacity=".25"/><circle cx="475" cy="995" r="270" fill="none" stroke={C.cyan} strokeWidth="1" strokeDasharray="5 16" transform={`rotate(${t*20} 475 995)`}/><text x="475" y="1060" fontSize="210" textAnchor="middle" fontWeight="900" fill={C.amber}>2 €</text><text x="475" y="1160" fontSize="42" textAnchor="middle" fill={C.cyan} fontWeight="bold">INSCRIS-TOI</text></g>}
+      {t>=42&&<g opacity={ramp(t,42,42.4)}><circle cx="475" cy="995" r="310" fill="none" stroke={C.cyan} strokeWidth="2" opacity=".25"/><circle cx="475" cy="995" r="270" fill="none" stroke={C.cyan} strokeWidth="1" strokeDasharray="5 16" transform={`rotate(${t*20} 475 995)`}/><text x="475" y="1060" fontSize="150" textAnchor="middle" fontWeight="900" fill={C.amber}>ALEXTECH</text><text x="475" y="1160" fontSize="42" textAnchor="middle" fill={C.cyan} fontWeight="bold">ABONNE-TOI</text></g>}
     </svg>
     <div style={{position:'absolute',left:78,top:235,width:800,opacity:enter,transform:`translateY(${(1-enter)*30}px)`}}>
       <div style={{fontSize:27,color:C.cyan,letterSpacing:4,fontWeight:800,marginBottom:34}}>ALEXTECH / ÉLECTRONIQUE</div>
