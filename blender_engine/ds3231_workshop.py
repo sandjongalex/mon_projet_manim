@@ -59,9 +59,7 @@ def cube(name, loc, dim, mat, parent=None, bevel=0.035):
 
 
 def cylinder(name, loc, radius, depth, mat, parent=None, vertices=48):
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=vertices, radius=radius, depth=depth, location=loc
-    )
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
     obj = bpy.context.object
     obj.name = name
     return attach(obj, parent, mat)
@@ -151,7 +149,14 @@ def header(parent, x, y, count, mats, labels=()):
         cube("Gold socket", (px, y, 0.405), (0.11, 0.11, 0.018), mats["gold"], parent, 0.005)
         cube("Socket cavity", (px, y, 0.419), (0.062, 0.062, 0.015), mats["chip"], parent, 0)
         if labels:
-            mark = text("Pin " + labels[i], labels[i], (px, y - 0.25 if y > 0 else y + 0.20, 0.082), 0.105, mats["ink"], parent)
+            mark = text(
+                "Pin " + labels[i],
+                labels[i],
+                (px, y - 0.25 if y > 0 else y + 0.20, 0.082),
+                0.105,
+                mats["ink"],
+                parent,
+            )
             if len(labels[i]) > 2:
                 mark.rotation_euler.z = math.pi / 2
 
@@ -170,9 +175,7 @@ def board(name, w, h, mat, mats):
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.engine = (
-        "BLENDER_EEVEE" if bpy.app.version >= (5, 0, 0) else "BLENDER_EEVEE_NEXT"
-    )
+    scene.render.engine = "BLENDER_EEVEE" if bpy.app.version >= (5, 0, 0) else "BLENDER_EEVEE_NEXT"
     scene.render.resolution_x = 1080
     scene.render.resolution_y = 1920
     scene.render.fps = FPS
@@ -212,7 +215,9 @@ def build():
     cube("USB opening", (-2.94, 0.8, 0.38), (0.025, 0.74, 0.44), mats["dark"], uno)
     cube("DC jack", (-2.12, -1.2, 0.40), (0.84, 0.7, 0.65), mats["chip"], uno)
     # Pin order follows Arduino A000066 full pinout (board USB end at left).
-    header(uno, -0.80, 1.55, 10, mats, ("SCL", "SDA", "AREF", "GND", "13", "12", "11", "10", "9", "8"))
+    header(
+        uno, -0.80, 1.55, 10, mats, ("SCL", "SDA", "AREF", "GND", "13", "12", "11", "10", "9", "8")
+    )
     header(uno, 1.49, 1.55, 8, mats, ("7", "6", "5", "4", "3", "2", "1", "0"))
     power_names = ("NC", "IOREF", "RST", "3V3", "5V", "GND", "GND", "VIN")
     analog_names = ("A0", "A1", "A2", "A3", "A4", "A5")
@@ -227,11 +232,24 @@ def build():
     cube("Quartz resonator", (-0.62, 0.37, 0.13), (0.44, 0.18, 0.10), mats["silver"], uno)
     for i in range(3):
         for j in range(2):
-            cube("ICSP pin", (2.03+i*0.17, -0.05+j*0.17, 0.25), (0.065, 0.065, 0.35), mats["gold"], uno, 0.004)
+            cube(
+                "ICSP pin",
+                (2.03 + i * 0.17, -0.05 + j * 0.17, 0.25),
+                (0.065, 0.065, 0.35),
+                mats["gold"],
+                uno,
+                0.004,
+            )
     text("UNO label", "UNO", (0.1, 0.62, 0.085), 0.43, mats["ink"], uno)
     for i in range(18):
-        cube("SMD passive", (-1.4 + (i % 6) * 0.34, -0.8 + (i // 6) * 0.33, 0.12),
-             (0.18, 0.09, 0.07), mats["silver"], uno, 0.012)
+        cube(
+            "SMD passive",
+            (-1.4 + (i % 6) * 0.34, -0.8 + (i // 6) * 0.33, 0.12),
+            (0.18, 0.09, 0.07),
+            mats["silver"],
+            uno,
+            0.012,
+        )
     cube("Power LED", (1.98, 0.8, 0.15), (0.14, 0.20, 0.12), mats["led"], uno)
 
     rtc = board("DS3231 - illustrative reconstruction", 3.6, 2.7, mats["rtc"], mats)
@@ -239,7 +257,9 @@ def build():
     # Generic four-pin breakout, not the exact layout of every DS3231 module.
     header(rtc, 0.0, 1.03, 4, mats, ("VCC", "GND", "SDA", "SCL"))
     cylinder("Coin cell holder base", (0.75, -0.20, 0.12), 0.83, 0.09, mats["chip"], rtc)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.78, minor_radius=0.045, location=(0.75, -0.20, 0.19))
+    bpy.ops.mesh.primitive_torus_add(
+        major_radius=0.78, minor_radius=0.045, location=(0.75, -0.20, 0.19)
+    )
     holder = bpy.context.object
     holder.name = "Coin cell retaining ring"
     attach(holder, rtc, mats["chip"])
@@ -248,49 +268,99 @@ def build():
     plus = text("Battery polarity", "+", (0, 0, 0.095), 0.42, mats["dark"], battery)
     plus.rotation_euler = (0, 0, 0)
     for i in range(5):
-        cube("RTC passive", (-1.30+i*0.22, 0.49, 0.115), (0.12, 0.075, 0.06), mats["silver"], rtc, 0.008)
+        cube(
+            "RTC passive",
+            (-1.30 + i * 0.22, 0.49, 0.115),
+            (0.12, 0.075, 0.06),
+            mats["silver"],
+            rtc,
+            0.008,
+        )
     text("RTC PCB mark", "RTC", (-0.9, -0.92, 0.083), 0.19, mats["ink"], rtc)
-    trace = cable("Conceptual backup supply path", [(0.72, -0.20, 0.40), (0.16, -0.18, 0.46),
-                  (-0.45, -0.20, 0.40)], 0.025, mats["signal"], rtc)
+    trace = cable(
+        "Conceptual backup supply path",
+        [(0.72, -0.20, 0.40), (0.16, -0.18, 0.46), (-0.45, -0.20, 0.40)],
+        0.025,
+        mats["signal"],
+        rtc,
+    )
     show(trace, 0, False)
     show(trace, 27.5, True)
     show(trace, 29.8, False)
     show(trace, 39.4, True)
     show(trace, 41, False)
 
-    movement(uno, [(0, (0, 0, 0.20), (0, 0, 0)), (5, (0, 0, 0.20), (0, 0, 0)),
-                   (11, (0, 0, 0.20), (0, 0, 0)), (14, (0, 24, 0.20), (0, 0, 0)),
-                   (28, (0, 24, 0.20), (0, 0, 0)), (31, (0, 2.25, 0.20), (0, 0, 0)),
-                   (45, (0, 2.25, 0.20), (0, 0, 0))])
-    movement(rtc, [(0, (0, -24, 0.20), (0, 0, 0)), (12, (0, -24, 0.20), (0, 0, 0)),
-                   (16, (0, 0, 0.20), (0, 0, 360)), (28, (0, 0, 0.20), (0, 0, 360)),
-                   (31, (0, -2.0, 0.20), (0, 0, 360)), (45, (0, -2.0, 0.20), (0, 0, 360))])
+    movement(
+        uno,
+        [
+            (0, (0, 0, 0.20), (0, 0, 0)),
+            (5, (0, 0, 0.20), (0, 0, 0)),
+            (11, (0, 0, 0.20), (0, 0, 0)),
+            (14, (0, 24, 0.20), (0, 0, 0)),
+            (28, (0, 24, 0.20), (0, 0, 0)),
+            (31, (0, 2.25, 0.20), (0, 0, 0)),
+            (45, (0, 2.25, 0.20), (0, 0, 0)),
+        ],
+    )
+    movement(
+        rtc,
+        [
+            (0, (0, -24, 0.20), (0, 0, 0)),
+            (12, (0, -24, 0.20), (0, 0, 0)),
+            (16, (0, 0, 0.20), (0, 0, 360)),
+            (28, (0, 0, 0.20), (0, 0, 360)),
+            (31, (0, -2.0, 0.20), (0, 0, 360)),
+            (45, (0, -2.0, 0.20), (0, 0, 360)),
+        ],
+    )
     for sec, z in [(0, 0.27), (20, 0.27), (22, 1.05), (25, 1.05), (27.5, 0.27)]:
         key(battery, "location", (0.75, -0.20, z), frame(sec))
     # Keep the physical LED in place; animate emission, not its visibility.
     power_led = mats["led"].node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"]
-    for sec, emission in [(0, 3), (7.1, 3), (7.3, 0), (9.4, 0), (9.5, 3),
-                          (39, 3), (39.4, 0), (40.9, 0), (41, 3)]:
+    for sec, emission in [
+        (0, 3),
+        (7.1, 3),
+        (7.3, 0),
+        (9.4, 0),
+        (9.5, 3),
+        (39, 3),
+        (39.4, 0),
+        (40.9, 0),
+        (41, 3),
+    ]:
         key(power_led, "default_value", emission, frame(sec))
 
     plug = empty("USB power plug")
     cube("USB plug housing", (0, 0, 0), (0.9, 0.75, 0.40), mats["black"], plug)
     cube("USB plug metal", (0.53, 0, 0), (0.48, 0.60, 0.30), mats["silver"], plug)
     cable("USB cable", [(-0.45, 0, 0), (-1.3, 0, 0), (-2.4, -0.3, 0)], 0.10, mats["black"], plug)
-    movement(plug, [(0, (-3.85, 0.8, 0.58), (0, 0, 0)), (7, (-3.85, 0.8, 0.58), (0, 0, 0)),
-                    (7.7, (-5.4, 0.8, 0.58), (0, 0, 0)), (9, (-5.4, 0.8, 0.58), (0, 0, 0)),
-                    (9.5, (-3.85, 0.8, 0.58), (0, 0, 0)), (14, (-9, 0.8, 0.58), (0, 0, 0)),
-                    (37, (-9, 3.05, 0.58), (0, 0, 0)), (38.5, (-3.85, 3.05, 0.58), (0, 0, 0)),
-                    (39.4, (-5.4, 3.05, 0.58), (0, 0, 0)), (40.5, (-5.4, 3.05, 0.58), (0, 0, 0)),
-                    (41, (-3.85, 3.05, 0.58), (0, 0, 0))])
+    movement(
+        plug,
+        [
+            (0, (-3.85, 0.8, 0.58), (0, 0, 0)),
+            (7, (-3.85, 0.8, 0.58), (0, 0, 0)),
+            (7.7, (-5.4, 0.8, 0.58), (0, 0, 0)),
+            (9, (-5.4, 0.8, 0.58), (0, 0, 0)),
+            (9.5, (-3.85, 0.8, 0.58), (0, 0, 0)),
+            (14, (-9, 0.8, 0.58), (0, 0, 0)),
+            (37, (-9, 3.05, 0.58), (0, 0, 0)),
+            (38.5, (-3.85, 3.05, 0.58), (0, 0, 0)),
+            (39.4, (-5.4, 3.05, 0.58), (0, 0, 0)),
+            (40.5, (-5.4, 3.05, 0.58), (0, 0, 0)),
+            (41, (-3.85, 3.05, 0.58), (0, 0, 0)),
+        ],
+    )
     for i, name in enumerate(("VCC", "GND", "SDA", "SCL")):
         # 5V and GND on POWER, A4 and A5 on ANALOG IN.
         # Coordinates are derived from the same header pitch and centres.
-        x1 = (-1.12 + 0.5 * 0.24, -1.12 + 1.5 * 0.24,
-              1.45 + 1.5 * 0.24, 1.45 + 2.5 * 0.24)[i]
+        x1 = (-1.12 + 0.5 * 0.24, -1.12 + 1.5 * 0.24, 1.45 + 1.5 * 0.24, 1.45 + 2.5 * 0.24)[i]
         x2 = (i - 1.5) * 0.24
-        points = [(x1, 0.70, 0.63), (x1, 0.23, 1.12 + i * 0.16),
-                  (x2, -0.50, 1.12 + i * 0.16), (x2, -0.97, 0.63)]
+        points = [
+            (x1, 0.70, 0.63),
+            (x1, 0.23, 1.12 + i * 0.16),
+            (x2, -0.50, 1.12 + i * 0.16),
+            (x2, -0.97, 0.63),
+        ]
         wire = cable(name + " jumper", points, 0.048, mats[("red", "black", "green", "yellow")[i]])
         for sec, value in [(0, 0.0), (31 + i * 1.1, 0.0), (32 + i * 1.1, 1.0)]:
             key(wire.data, "bevel_factor_end", value, frame(sec))
@@ -342,10 +412,12 @@ PROFILES = {
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("build", "preview", "benchmark", "render"), default="build")
+    parser.add_argument(
+        "--mode", choices=("build", "preview", "benchmark", "render"), default="build"
+    )
     parser.add_argument("--profile", choices=tuple(PROFILES), default="draft")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "ds3231_3d")
-    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     percent, samples, step = PROFILES[args.profile]
     output = args.output / args.profile
     output.mkdir(parents=True, exist_ok=True)
@@ -362,7 +434,11 @@ def main():
     print(f"PROFILE {args.profile}: {percent}% / {samples} samples / step {step}", flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(output / "workshop.blend"))
     if args.mode in ("preview", "benchmark"):
-        frames = [frame(sec) for sec in (2, 8, 17, 24, 36, 41)] if args.mode == "preview" else [1, 3, 1081, 1231]
+        frames = (
+            [frame(sec) for sec in (2, 8, 17, 24, 36, 41)]
+            if args.mode == "preview"
+            else [1, 3, 1081, 1231]
+        )
         times = []
         for index, number in enumerate(frames):
             scene.frame_set(number)
@@ -376,7 +452,10 @@ def main():
         if args.mode == "benchmark":
             average = sum(times) / len(times)
             count = len(range(scene.frame_start, scene.frame_end + 1, step))
-            print(f"BENCH average={average:.2f}s frames={count} estimated_render_minutes={average * count / 60:.1f}", flush=True)
+            print(
+                f"BENCH average={average:.2f}s frames={count} estimated_render_minutes={average * count / 60:.1f}",
+                flush=True,
+            )
     elif args.mode == "render":
         bpy.ops.render.render(animation=True)
 
