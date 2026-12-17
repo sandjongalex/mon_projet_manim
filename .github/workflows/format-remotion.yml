@@ -37,7 +37,12 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --mixed origin/main
           git add remotion_engine/src remotion_engine/scripts
+          if git diff --cached --quiet; then
+            echo "No formatting changes remain after synchronization."
+            exit 0
+          fi
           git commit -m "style(remotion): apply Prettier formatting"
-          git pull --rebase origin main
-          git push
+          git push origin HEAD:main
