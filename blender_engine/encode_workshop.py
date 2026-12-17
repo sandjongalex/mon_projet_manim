@@ -16,11 +16,34 @@ def encode(directory: Path, profile: str) -> None:
     output = directory / "workshop.mp4"
     temporary = directory / "workshop.encoding.mp4"
     command = [
-        "ffmpeg", "-hide_banner", "-nostdin", "-y", "-f", "image2pipe",
-        "-framerate", str(source_fps), "-c:v", "png", "-i", "pipe:0",
-        "-an", "-vf", "fps=30", "-c:v", "libx264", "-preset", "fast",
-        "-crf", "18", "-pix_fmt", "yuv420p", "-frames:v", "1350",
-        "-movflags", "+faststart", str(temporary),
+        "ffmpeg",
+        "-hide_banner",
+        "-nostdin",
+        "-y",
+        "-f",
+        "image2pipe",
+        "-framerate",
+        str(source_fps),
+        "-c:v",
+        "png",
+        "-i",
+        "pipe:0",
+        "-an",
+        "-vf",
+        "fps=30",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "fast",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-frames:v",
+        "1350",
+        "-movflags",
+        "+faststart",
+        str(temporary),
     ]
     print(f"Encoding {len(paths)} PNGs at {source_fps} fps.", flush=True)
     try:
@@ -36,9 +59,18 @@ def encode(directory: Path, profile: str) -> None:
             if process.wait():
                 raise RuntimeError("FFmpeg encoding failed")
         probe = subprocess.check_output(
-            ["ffprobe", "-v", "error", "-select_streams", "v:0",
-             "-show_entries", "stream=nb_frames,duration,r_frame_rate,width,height",
-             "-of", "json", str(temporary)],
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=nb_frames,duration,r_frame_rate,width,height",
+                "-of",
+                "json",
+                str(temporary),
+            ],
             text=True,
         )
         stream = json.loads(probe)["streams"][0]
