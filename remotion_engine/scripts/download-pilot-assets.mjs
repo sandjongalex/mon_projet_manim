@@ -28,9 +28,9 @@ const assets = [
 await mkdir(publicDir, { recursive: true });
 
 for (const asset of assets) {
-  const response = await fetch(asset.url, {
+  const response = await globalThis.fetch(asset.url, {
     headers: { 'User-Agent': 'ALEXTECH-VIDEO-ENGINE/1.0 (educational video production)' },
-    signal: AbortSignal.timeout(60000),
+    signal: globalThis.AbortSignal.timeout(60000),
   });
 
   if (!response.ok) {
