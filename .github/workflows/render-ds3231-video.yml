@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/render-ds3231-video.yml'
+      - 'manim_engine/scenes/ds3231_wiring.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
       - 'remotion_engine/package.json'
       - 'remotion_engine/package-lock.json'
       - 'remotion_engine/src/Root.tsx'
@@ -14,7 +17,47 @@ permissions:
   contents: read
   actions: write
 jobs:
+  render-manim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.6'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.21'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: remotion_engine/package-lock.json
+      - name: Install Manim system dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+      - name: Install Python dependencies
+        run: uv sync --locked --no-python-downloads
+      - name: Download licensed photo assets
+        run: npm ci && npm run assets:pilot
+        working-directory: remotion_engine
+      - name: Render Manim photo wiring scene
+        run: |
+          uv run manim --renderer cairo -r 1080,1920 --fps 30 --media_dir remotion_engine/public/manim_render --disable_caching manim_engine/scenes/ds3231_wiring.py DS3231Wiring
+          mkdir -p remotion_engine/public/manim
+          cp "$(find remotion_engine/public/manim_render -name DS3231Wiring.mp4 -type f | head -n 1)" remotion_engine/public/manim/ds3231-wiring.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manim-ds3231-wiring
+          path: remotion_engine/public/manim/ds3231-wiring.mp4
+          if-no-files-found: error
+          retention-days: 3
+
   render:
+    needs: render-manim
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -26,6 +69,10 @@ jobs:
           node-version: '26.14.0'
           cache: npm
           cache-dependency-path: remotion_engine/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: manim-ds3231-wiring
+          path: remotion_engine/public/manim
       - name: Install FFmpeg
         run: choco install ffmpeg -y --no-progress
       - name: Install dependencies
