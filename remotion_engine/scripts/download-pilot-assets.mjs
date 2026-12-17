@@ -74,13 +74,15 @@ for (const asset of assets) {
   const destination = join(publicDir, asset.file);
   await writeFile(destination, bytes);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
-  process.stdout.write(JSON.stringify({
-    file: asset.file,
-    bytes: bytes.length,
-    sha256,
-    source: asset.page,
-    author: asset.author,
-    license: asset.license,
-    licenseUrl: asset.licenseUrl,
-  }) + '\n');
+  process.stdout.write(
+    JSON.stringify({
+      file: asset.file,
+      bytes: bytes.length,
+      sha256,
+      source: asset.page,
+      author: asset.author,
+      license: asset.license,
+      licenseUrl: asset.licenseUrl,
+    }) + '\n',
+  );
 }
