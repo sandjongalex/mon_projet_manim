@@ -39,4 +39,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add remotion_engine/src remotion_engine/scripts
           git commit -m "style(remotion): apply Prettier formatting"
+          git pull --rebase origin main
           git push
