@@ -1,23 +1,23 @@
 from pathlib import Path
 
 from manim import (
-    AnimationGroup,
-    Create,
     DOWN,
-    Dot,
-    FadeIn,
     GREEN,
     GREY_B,
+    RED,
+    YELLOW,
+    AnimationGroup,
+    Create,
+    Dot,
+    FadeIn,
     Group,
     ImageMobject,
     Line,
     MoveAlongPath,
-    RED,
     RoundedRectangle,
     Scene,
     Text,
     VGroup,
-    YELLOW,
 )
 
 
