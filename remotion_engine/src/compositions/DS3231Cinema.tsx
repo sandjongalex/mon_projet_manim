@@ -1,4 +1,4 @@
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 
 type Props = { arduinoPhoto: string; rtcPhoto: string };
 const C = { cyan: '#45e4ff', green: '#79ffc1', red: '#ff5269', amber: '#ffd166' };
