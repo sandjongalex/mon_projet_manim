@@ -1,0 +1,46 @@
+name: Render DS3231 video
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: remotion_engine/package-lock.json
+      - name: Install FFmpeg
+        run: choco install ffmpeg -y --no-progress
+      - name: Install dependencies
+        run: npm ci
+        working-directory: remotion_engine
+      - name: Download licensed photo assets
+        run: npm run assets:pilot
+        working-directory: remotion_engine
+      - name: TypeScript check
+        run: npm run typecheck
+        working-directory: remotion_engine
+      - name: ESLint
+        run: npm run lint
+        working-directory: remotion_engine
+      - name: Unit tests
+        run: npm test
+        working-directory: remotion_engine
+      - name: Render Full HD vertical MP4
+        run: npm run render:cinema
+        working-directory: remotion_engine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alextech-ds3231-video
+          path: remotion_engine/out/ds3231-cinema.mp4
+          if-no-files-found: warn
+          retention-days: 14
