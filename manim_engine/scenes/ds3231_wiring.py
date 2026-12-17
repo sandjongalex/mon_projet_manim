@@ -48,12 +48,12 @@ class DS3231Wiring(Scene):
         arduino.move_to(arduino_card.get_center())
         rtc.move_to(rtc_card.get_center())
 
-        arduino_name = Text("ARDUINO UNO", font_size=25, color="#45e4ff", font="DejaVu Sans").next_to(
-            arduino_card, DOWN, buff=0.16
-        )
-        rtc_name = Text("MODULE RTC DS3231", font_size=19, color="#79ffc1", font="DejaVu Sans").next_to(
-            rtc_card, DOWN, buff=0.16
-        )
+        arduino_name = Text(
+            "ARDUINO UNO", font_size=25, color="#45e4ff", font="DejaVu Sans"
+        ).next_to(arduino_card, DOWN, buff=0.16)
+        rtc_name = Text(
+            "MODULE RTC DS3231", font_size=19, color="#79ffc1", font="DejaVu Sans"
+        ).next_to(rtc_card, DOWN, buff=0.16)
         photos = Group(arduino_card, rtc_card, arduino, rtc, arduino_name, rtc_name)
         self.play(FadeIn(photos, shift=0.18 * 0.5 * DOWN), run_time=0.8)
 
